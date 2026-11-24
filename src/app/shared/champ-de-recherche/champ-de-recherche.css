@@ -1,0 +1,12 @@
+:host { display: block; }
+.recherche { display: grid; gap: var(--e2); }
+.recherche label { font-weight: 700; }
+.barre-recherche { display: flex; align-items: center; gap: var(--e3); min-height: 60px; padding: 0 var(--e5); border: var(--epaisseur) solid var(--trait); border-radius: var(--rayon-m); background: var(--blanc); }
+.barre-recherche:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.barre-recherche svg { flex: 0 0 24px; width: 24px; }
+.barre-recherche input { width: 100%; min-width: 0; min-height: 56px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--encre); font: inherit; }
+.aide { color: var(--encre-douce); font-size: 0.875rem; }
+.suggestions { display: grid; margin: 0; padding: var(--e2); list-style: none; border: var(--epaisseur) solid var(--trait); border-radius: var(--rayon-m); background: var(--blanc); box-shadow: var(--relief); }
+.suggestions button { width: 100%; min-height: 44px; padding: var(--e2) var(--e3); border: 0; border-radius: var(--rayon-s); background: transparent; color: var(--encre); font: inherit; text-align: left; cursor: pointer; }
+.suggestions button:hover, .suggestions button:focus-visible { background: var(--menthe-claire); }
+.message-erreur { padding: var(--e3) var(--e4); border-radius: var(--rayon-m); background: var(--tomate-claire); color: var(--erreur); font-weight: 600; }
