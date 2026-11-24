@@ -1,0 +1,112 @@
+<div class="page">
+  <header class="entete">
+    <div class="conteneur entete-interieur">
+      <a routerLink="/" aria-label="Kadi, accueil">
+        <img class="logo" src="logo-kadi.png" width="770" height="560" alt="Kadi" />
+      </a>
+      <span class="entete-titre">Le juste prix</span>
+      <a class="lien" routerLink="/prix">Voir le prix d’un produit</a>
+    </div>
+  </header>
+
+  <main class="conteneur contenu">
+    <div class="presentation">
+      <div>
+        <p class="sur-titre">VOUS ÊTES EN RAYON ?</p>
+        <h1>Ajouter un <span class="feutre">prix</span></h1>
+        <p class="intro">
+          Chaque prix relevé aide les autres ménages. Kadi le compare aux relevés existants et vous
+          prévient s’il semble inhabituel.
+        </p>
+      </div>
+    </div>
+
+    <form class="carte formulaire" (submit)="$event.preventDefault(); envoyer(false)">
+      <app-champ-de-recherche
+        identifiant="saisie-produit"
+        etiquette="Produit"
+        indication="Nom ou code-barres"
+        [chercher]="rechercherProduits"
+        [libelle]="afficherProduit"
+        (choisi)="produit.set($event)"
+      />
+      <app-champ-de-recherche
+        identifiant="saisie-magasin"
+        etiquette="Magasin"
+        indication="Nom ou enseigne"
+        [chercher]="rechercherMagasins"
+        [libelle]="afficherMagasin"
+        (choisi)="magasin.set($event)"
+      />
+
+      <div class="champ">
+        <label class="champ__libelle" for="saisie-prix">Prix en euros</label>
+        <input
+          #champPrix
+          id="saisie-prix"
+          class="champ__saisie"
+          type="number"
+          inputmode="decimal"
+          min="0.01"
+          step="0.01"
+          placeholder="1,09"
+          [value]="prix() ?? ''"
+          (input)="lirePrix($any($event.target).value)"
+        />
+      </div>
+
+      <div class="champ">
+        <label class="champ__libelle" for="saisie-preuve">Preuve</label>
+        <select
+          id="saisie-preuve"
+          class="champ__saisie"
+          (change)="preuve.set($any($event.target).value)"
+        >
+          <option value="ETIQUETTE">Photo d’étiquette</option>
+          <option value="TICKET">Ticket de caisse</option>
+          <option value="SAISIE" selected>Aucune, je l’ai lu en rayon</option>
+        </select>
+        <p class="champ__aide">Un ticket ou une photo donne plus de poids à votre relevé.</p>
+      </div>
+
+      <label class="case">
+        <input type="checkbox" (change)="enPromotion.set($any($event.target).checked)" />
+        C’est un prix en promotion
+      </label>
+
+      <button class="bouton" type="submit" [disabled]="!pret() || etat().nom === 'envoi'">
+        Enregistrer
+      </button>
+    </form>
+
+    <section aria-live="polite">
+      @switch (etat().nom) {
+        @case ('envoi') {
+          <p class="aide" role="status">Vérification du prix…</p>
+        }
+        @case ('enregistre') {
+          <p class="pastille succes">{{ messageEnregistre() }}</p>
+        }
+        @case ('inhabituel') {
+          <div class="alerte" role="alertdialog" aria-labelledby="titre-alerte">
+            <h2 id="titre-alerte">Ce prix semble inhabituel</h2>
+            <p>
+              Vous avez saisi <strong>{{ euros(prix()) }}</strong>. Ce produit est relevé autour de
+              <strong>{{ euros(controleAffiche()?.reference) }}</strong> ici ({{ ecart() }}).
+            </p>
+            <p>Vérifiez l’étiquette.</p>
+            <div class="boutons">
+              <button class="bouton" type="button" (click)="corriger(champPrix)">Corriger</button>
+              <button class="bouton bouton--secondaire" type="button" (click)="envoyer(true)">
+                Confirmer quand même
+              </button>
+            </div>
+          </div>
+        }
+        @case ('erreur') {
+          <p class="message-erreur" role="alert">{{ messageErreur() }}</p>
+        }
+      }
+    </section>
+  </main>
+</div>
