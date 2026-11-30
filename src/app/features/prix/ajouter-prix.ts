@@ -1,17 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ProduitsApi, ProduitTrouve } from '../../core/api/produits-api';
 import { ChampDeRecherche } from '../../shared/champ-de-recherche/champ-de-recherche';
 import { prixEnEuros } from '../../shared/prix/libelles';
 import { contributeurAnonyme } from './contributeur';
-import {
-  ControleDeSaisie,
-  MagasinTrouve,
-  PrixApi,
-  ProduitTrouve,
-  SaisieReleve,
-  TypeDePreuve,
-} from './prix-api';
+import { ControleDeSaisie, MagasinTrouve, PrixApi, SaisieReleve, TypeDePreuve } from './prix-api';
 
 /** Ce que l'écran montre après l'envoi. */
 type Etat =
@@ -33,6 +27,7 @@ type Etat =
 })
 export class AjouterPrix {
   private readonly api = inject(PrixApi);
+  private readonly produits = inject(ProduitsApi);
 
   protected readonly produit = signal<ProduitTrouve | null>(null);
   protected readonly magasin = signal<MagasinTrouve | null>(null);
@@ -45,7 +40,7 @@ export class AjouterPrix {
     () => !!this.produit() && !!this.magasin() && (this.prix() ?? 0) > 0,
   );
 
-  protected readonly rechercherProduits = (texte: string) => this.api.rechercherProduits(texte);
+  protected readonly rechercherProduits = (texte: string) => this.produits.rechercher(texte);
   protected readonly afficherProduit = (produit: ProduitTrouve) => produit.libelle;
   protected readonly rechercherMagasins = (texte: string) => this.api.rechercherMagasins(texte);
   protected readonly afficherMagasin = (magasin: MagasinTrouve) =>

@@ -61,12 +61,6 @@ export interface ReleveEnregistre {
   controle: ControleDeSaisie;
 }
 
-export interface ProduitTrouve {
-  id: number;
-  libelle: string;
-  codeBarres: string | null;
-}
-
 export interface MagasinTrouve {
   id: number;
   nom: string;
@@ -77,7 +71,7 @@ export interface MagasinTrouve {
  * Seul endroit du front qui appelle l'API du module prix.
  * Les erreurs restent des erreurs HTTP, traitées par les écrans : 404 (aucun prix, ou produit inconnu),
  * 400 (saisie invalide), 422 (prix inhabituel non confirmé, avec le contrôle dans le corps).
- * La recherche de produits et de magasins est provisoire : celle du catalogue (F1) la remplacera.
+ * Les produits se cherchent avec la recherche commune F1/F2 (`ProduitsApi`).
  */
 @Injectable({ providedIn: 'root' })
 export class PrixApi {
@@ -91,12 +85,6 @@ export class PrixApi {
 
   saisir(saisie: SaisieReleve): Observable<ReleveEnregistre> {
     return this.http.post<ReleveEnregistre>(`${BASE_API}/releves`, saisie);
-  }
-
-  rechercherProduits(texte: string): Observable<ProduitTrouve[]> {
-    return this.http.get<ProduitTrouve[]>(`${BASE_API}/produits`, {
-      params: new HttpParams().set('recherche', texte),
-    });
   }
 
   rechercherMagasins(texte: string): Observable<MagasinTrouve[]> {

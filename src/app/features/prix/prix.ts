@@ -4,8 +4,9 @@ import { RouterLink } from '@angular/router';
 import { ChampDeRecherche } from '../../shared/champ-de-recherche/champ-de-recherche';
 import { BadgeConfiance } from '../../shared/prix/badge-confiance';
 import { DetailReleves } from '../../shared/prix/detail-releves';
+import { ProduitsApi, ProduitTrouve } from '../../core/api/produits-api';
 import { prixEnEuros } from '../../shared/prix/libelles';
-import { MagasinTrouve, PrixApi, PrixDeReference, ProduitTrouve } from './prix-api';
+import { MagasinTrouve, PrixApi, PrixDeReference } from './prix-api';
 
 /** Ce que l'écran montre sous les deux champs. */
 type Etat =
@@ -27,12 +28,13 @@ type Etat =
 })
 export class Prix {
   private readonly api = inject(PrixApi);
+  private readonly produits = inject(ProduitsApi);
 
   protected readonly etat = signal<Etat>({ nom: 'attente' });
   private produit: ProduitTrouve | null = null;
   private magasin: MagasinTrouve | null = null;
 
-  protected readonly rechercherProduits = (texte: string) => this.api.rechercherProduits(texte);
+  protected readonly rechercherProduits = (texte: string) => this.produits.rechercher(texte);
   protected readonly afficherProduit = (produit: ProduitTrouve) => produit.libelle;
   protected readonly rechercherMagasins = (texte: string) => this.api.rechercherMagasins(texte);
   protected readonly afficherMagasin = (magasin: MagasinTrouve) =>

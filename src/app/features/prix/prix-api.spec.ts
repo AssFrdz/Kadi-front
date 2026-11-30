@@ -41,16 +41,10 @@ describe('PrixApi', () => {
     http.verify();
   });
 
-  it('cherche des produits et des magasins par le texte tapé', () => {
+  it('cherche des magasins par le texte tapé', () => {
     const { api, http } = preparer();
 
-    api.rechercherProduits('lait demi').subscribe();
     api.rechercherMagasins('clichy').subscribe();
-    http
-      .expectOne(
-        (req) => req.url.endsWith('/produits') && req.params.get('recherche') === 'lait demi',
-      )
-      .flush([]);
     http
       .expectOne((req) => req.url.endsWith('/magasins') && req.params.get('recherche') === 'clichy')
       .flush([]);
