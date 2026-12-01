@@ -29,7 +29,6 @@ describe('PrixApi', () => {
       produitId: 1,
       magasinId: 30,
       prix: 1.09,
-      contributeur: 'anonyme',
       confirmerMalgreAlerte: false,
     };
 

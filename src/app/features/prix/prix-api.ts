@@ -44,12 +44,14 @@ export interface ControleDeSaisie {
   demandeConfirmation: boolean;
 }
 
-/** Le corps de POST /releves ; les champs facultatifs prennent leur valeur par défaut côté back. */
+/**
+ * Le corps de POST /releves ; les champs facultatifs prennent leur valeur par défaut côté back.
+ * Pas de contributeur : le back prend l'utilisateur courant, envoyé par l'intercepteur (X-Utilisateur-Id).
+ */
 export interface SaisieReleve {
   produitId: number;
   magasinId: number;
   prix: number;
-  contributeur: string;
   unite?: UniteDePrix;
   preuve?: TypeDePreuve;
   enPromotion?: boolean;

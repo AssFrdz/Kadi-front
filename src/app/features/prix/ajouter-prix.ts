@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { ProduitsApi, ProduitTrouve } from '../../core/api/produits-api';
 import { ChampDeRecherche } from '../../shared/champ-de-recherche/champ-de-recherche';
 import { prixEnEuros } from '../../shared/prix/libelles';
-import { contributeurAnonyme } from './contributeur';
 import { ControleDeSaisie, MagasinTrouve, PrixApi, SaisieReleve, TypeDePreuve } from './prix-api';
 
 /** Ce que l'écran montre après l'envoi. */
@@ -67,7 +66,6 @@ export class AjouterPrix {
       prix,
       preuve: this.preuve(),
       enPromotion: this.enPromotion(),
-      contributeur: contributeurAnonyme(),
       confirmerMalgreAlerte: confirmer,
     };
     this.etat.set({ nom: 'envoi' });
