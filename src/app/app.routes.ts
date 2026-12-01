@@ -22,6 +22,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/accueil/accueil').then((m) => m.Accueil),
   },
   {
+    path: 'prix',
+    title: 'Le prix d’un produit — Kadi',
+    loadComponent: () => import('./features/prix/prix').then((m) => m.Prix),
+  },
+  {
+    path: 'prix/ajouter',
+    title: 'Ajouter un prix — Kadi',
+    loadComponent: () => import('./features/prix/ajouter-prix').then((m) => m.AjouterPrix),
+  },
+  {
     path: 'charte',
     title: 'Charte visuelle — Kadi',
     loadComponent: () => import('./features/charte/charte').then((m) => m.Charte),
