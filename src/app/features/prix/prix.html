@@ -1,0 +1,74 @@
+<div class="page">
+  <header class="entete">
+    <div class="conteneur entete-interieur">
+      <a routerLink="/" aria-label="Kadi, accueil">
+        <img class="logo" src="logo-kadi.png" width="770" height="560" alt="Kadi" />
+      </a>
+      <span class="entete-titre">Le juste prix</span>
+      <a class="lien" routerLink="/">Retour à l’accueil</a>
+    </div>
+  </header>
+
+  <main class="conteneur contenu">
+    <div class="presentation">
+      <div>
+        <p class="sur-titre">CE QUE L’ÉTIQUETTE NE DIT PAS</p>
+        <h1>Le <span class="feutre">prix</span> d’un produit</h1>
+        <p class="intro">
+          Choisissez un produit et un magasin. Kadi calcule un prix fiable à partir des relevés, et
+          vous dit à quel point y croire.
+        </p>
+      </div>
+      <a class="bouton bouton--secondaire" routerLink="/prix/ajouter">Ajouter un prix</a>
+    </div>
+
+    <div class="choix">
+      <app-champ-de-recherche
+        identifiant="recherche-produit"
+        etiquette="Produit"
+        indication="Nom ou code-barres"
+        [chercher]="rechercherProduits"
+        [libelle]="afficherProduit"
+        (choisi)="choisirProduit($event)"
+      />
+      <app-champ-de-recherche
+        identifiant="recherche-magasin"
+        etiquette="Magasin"
+        indication="Nom ou enseigne"
+        [chercher]="rechercherMagasins"
+        [libelle]="afficherMagasin"
+        (choisi)="choisirMagasin($event)"
+      />
+    </div>
+
+    <section class="resultat" aria-live="polite">
+      @switch (etat().nom) {
+        @case ('attente') {
+          <p class="aide">Le prix s’affichera ici une fois le produit et le magasin choisis.</p>
+        }
+        @case ('chargement') {
+          <p class="aide" role="status">Calcul du prix…</p>
+        }
+        @case ('trouve') {
+          @if (prixTrouve(); as prix) {
+            <div class="carte resultat">
+              <p class="prix">{{ euros(prix) }}</p>
+              <app-badge-confiance [prix]="prix" />
+              <app-detail-releves [prix]="prix" />
+            </div>
+          }
+        }
+        @case ('aucun') {
+          <section class="carte etat">
+            <h2>Pas encore de prix connu ici.</h2>
+            <p>Personne n’a encore relevé ce produit dans ce magasin, ni dans son enseigne.</p>
+            <a class="bouton" routerLink="/prix/ajouter">Ajouter le premier prix</a>
+          </section>
+        }
+        @case ('erreur') {
+          <p class="message-erreur" role="alert">{{ messageErreur() }}</p>
+        }
+      }
+    </section>
+  </main>
+</div>

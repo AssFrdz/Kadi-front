@@ -1,0 +1,38 @@
+<div class="recherche">
+  <label [for]="identifiant()">{{ etiquette() }}</label>
+  <div class="barre-recherche">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m16 16 4 4" />
+    </svg>
+    <input
+      [id]="identifiant()"
+      type="search"
+      maxlength="255"
+      autocomplete="off"
+      [placeholder]="indication()"
+      [value]="texte()"
+      [attr.aria-describedby]="identifiant() + '-aide'"
+      (input)="taper($any($event.target).value)"
+    />
+  </div>
+  <p [id]="identifiant() + '-aide'" class="aide">
+    Dès {{ minimum }} caractères, jusqu’à 7 suggestions.
+  </p>
+
+  @if (suggestions().length > 0) {
+    <ul class="suggestions" [attr.aria-label]="'Suggestions : ' + etiquette()">
+      @for (suggestion of suggestions(); track $index) {
+        <li>
+          <button type="button" (click)="choisir(suggestion)">{{ libelle()(suggestion) }}</button>
+        </li>
+      }
+    </ul>
+  } @else if (erreur()) {
+    <p class="message-erreur" role="alert">
+      La recherche n’a pas abouti. Réessayez dans un instant.
+    </p>
+  } @else if (aucunResultat()) {
+    <p class="aide" role="status">Aucun résultat pour « {{ texte() }} ».</p>
+  }
+</div>

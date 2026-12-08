@@ -1,0 +1,10 @@
+/* Propre à « Ajouter un prix » ; le reste de la mise en page est dans mise-en-page.css. */
+.formulaire { display: grid; gap: var(--e5); width: min(100%, 640px); }
+.formulaire .bouton { justify-self: start; }
+.case { display: flex; align-items: center; gap: var(--e3); min-height: 44px; font-weight: 600; }
+.case input { width: 20px; height: 20px; accent-color: var(--panier); }
+.succes { font-size: 1rem; }
+/* La charte réserve la tomate aux alertes : fond tomate clair, texte --erreur. */
+.alerte { display: grid; gap: var(--e3); width: min(100%, 640px); padding: var(--e5); border: var(--epaisseur) solid var(--trait); border-radius: var(--rayon-l); background: var(--tomate-claire); box-shadow: var(--relief-m); }
+.alerte h2 { color: var(--erreur); font-size: 1.35rem; }
+.boutons { display: flex; flex-wrap: wrap; gap: var(--e3); }
