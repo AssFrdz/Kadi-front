@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { UtilisateurCourantService } from '../../core/utilisateur/utilisateur-courant.service';
 import { BesoinGenerique, ModerationApi, NatureBesoin, Proposition, StatutProposition } from './moderation-api';
@@ -23,7 +22,7 @@ export const NATURES: { valeur: NatureBesoin; libelle: string }[] = [
  */
 @Component({
   selector: 'kadi-moderation',
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './moderation.html',
   styleUrl: './moderation.css',
 })

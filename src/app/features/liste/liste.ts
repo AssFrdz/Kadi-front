@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { ProduitTrouve, TypeReference, UniteQuantite } from '../../core/api/produits-api';
 import { UtilisateurCourantService } from '../../core/utilisateur/utilisateur-courant.service';
@@ -34,7 +33,7 @@ interface Confirmation {
 
 @Component({
   selector: 'kadi-liste',
-  imports: [RouterLink, RechercheProduit],
+  imports: [RechercheProduit],
   templateUrl: './liste.html',
   styleUrl: './liste.css',
 })

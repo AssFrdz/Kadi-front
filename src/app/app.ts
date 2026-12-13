@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { SelecteurUtilisateur } from './shared/selecteur-utilisateur/selecteur-utilisateur';
+import { Navigation } from './shared/navigation';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SelecteurUtilisateur],
-  template: '<kadi-selecteur-utilisateur /><router-outlet />',
+  imports: [RouterOutlet, Navigation],
+  template: '<kadi-navigation /><router-outlet />',
 })
 export class App {}
