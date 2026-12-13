@@ -70,6 +70,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/moderation/moderation').then((m) => m.Moderation),
   },
   {
+    path: 'prix/recents',
+    title: 'Prix récents — Kadi',
+    loadComponent: () => import('./features/prix/prix-page').then((m) => m.PrixPageComponent),
+  },
+  {
     path: 'admin/rapprochements',
     title: 'Rapprochements à valider — Kadi',
     canMatch: [adminGuard],

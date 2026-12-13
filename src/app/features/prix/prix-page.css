@@ -1,0 +1,32 @@
+.page { min-height: 100vh; }
+.contenu { display: grid; gap: var(--e6); padding-block: var(--e7) var(--e8); }
+.presentation { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--e5); }
+.sur-titre { color: var(--panier); font: 600 0.75rem var(--police-texte); letter-spacing: 0.1em; }
+h1 { margin: var(--e2) 0 var(--e3); font-size: clamp(2rem, 6vw, 3.25rem); }
+.intro { max-width: 62ch; color: var(--encre-douce); }
+.mono { font-family: var(--police-ticket); }
+.etat { display: grid; justify-items: center; gap: var(--e4); padding: var(--e7) 0; color: var(--encre-douce); text-align: center; }
+
+.liste-prix {
+  display: grid; margin: 0; padding: 0; list-style: none;
+  border: var(--epaisseur) solid var(--trait); border-radius: var(--rayon-l); background: var(--surface); box-shadow: var(--relief-m);
+}
+.prix {
+  display: grid; grid-template-columns: 1fr auto; gap: var(--e1) var(--e4); padding: var(--e4) var(--e5);
+}
+.prix + .prix { border-top: 1px solid var(--trait-doux); }
+.prix__produit { display: grid; gap: 2px; }
+.prix__nom { font: 600 1rem var(--police-titre); }
+.prix__magasin { color: var(--encre-douce); font-size: 0.875rem; }
+.prix__valeur { display: grid; justify-items: end; gap: 2px; font-size: 1.125rem; font-weight: 700; }
+.prix__meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); margin: 0; color: var(--encre-douce); font-size: 0.8125rem; }
+.confiance { padding: 2px var(--e2); border-radius: var(--rayon-pilule); font-weight: 600; }
+.confiance--elevee { background: var(--menthe-claire); color: var(--foret); }
+.confiance--moyenne { background: var(--alerte-fond); color: var(--alerte); }
+.confiance--faible { background: var(--tomate-claire); color: var(--erreur); }
+
+@media (max-width: 720px) {
+  .contenu { gap: var(--e5); padding-block: var(--e5) var(--e7); }
+  .presentation > a { width: 100%; }
+  .prix { padding: var(--e4); }
+}
