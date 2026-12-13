@@ -11,6 +11,8 @@ describe('CreerListeDialogComponent', () => {
   const getContenuTicket = vi.fn();
   const conserverArticles = vi.fn();
   const creerListe = vi.fn();
+  const ajouter = vi.fn();
+  const getListes = vi.fn();
   const close = vi.fn();
 
   beforeEach(() => {
@@ -24,6 +26,11 @@ describe('CreerListeDialogComponent', () => {
     }));
     conserverArticles.mockReset();
     creerListe.mockReset();
+    ajouter.mockReset();
+    getListes.mockReset().mockReturnValue(of([
+      { id: 50, nom: 'Ma liste', principale: true, archivee: false, lignes: [] },
+      { id: 60, nom: 'Vieille liste', principale: false, archivee: true, lignes: [] },
+    ]));
     close.mockReset();
     TestBed.configureTestingModule({
       imports: [CreerListeDialogComponent],
@@ -32,7 +39,7 @@ describe('CreerListeDialogComponent', () => {
         { provide: MAT_DIALOG_DATA, useValue: { ticketId: 3, enseigne: 'MARCHÉ DES HALLES', acheteLe: '2026-12-12T17:05:00' } },
         { provide: MatDialogRef, useValue: { close, disableClose: false } },
         { provide: TicketsApiService, useValue: { getContenuTicket, conserverArticles } },
-        { provide: ShoppingListsApiService, useValue: { creerListe } },
+        { provide: ShoppingListsApiService, useValue: { creerListe, ajouter, getListes } },
       ],
     });
   });
@@ -126,5 +133,35 @@ describe('CreerListeDialogComponent', () => {
     expect(creerListe).toHaveBeenCalledWith(expect.objectContaining({
       lignes: [{ produitId: null, besoinPersonnelId: 7, nom: 'NUTELLA 750G', quantite: 1 }],
     }));
+  });
+
+  it('ajoute les articles à une liste existante choisie dans la liste déroulante', async () => {
+    const maListe = { id: 50, nom: 'Ma liste' };
+    ajouter.mockReturnValue(of(maListe));
+    const fixture = TestBed.createComponent(CreerListeDialogComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    (element.querySelector('mat-select') as HTMLElement).click();
+    fixture.detectChanges();
+    const options = Array.from(document.querySelectorAll('mat-option')).map((o) => o.textContent ?? '');
+    expect(options.some((o) => o.includes('Ma liste'))).toBe(true);
+    expect(options.some((o) => o.includes('Vieille liste'))).toBe(false); // archivée
+    (Array.from(document.querySelectorAll('mat-option')).find((o) => o.textContent?.includes('Ma liste')) as HTMLElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(element.querySelector('input[matInput]')).toBeNull();
+    const bouton = element.querySelector('button[type="submit"]') as HTMLButtonElement;
+    expect(bouton.textContent).toContain('Ajouter');
+    bouton.click();
+    expect(creerListe).not.toHaveBeenCalled();
+    expect(ajouter).toHaveBeenCalledWith(50, [
+      { produitId: 13, nom: 'Lait', quantite: 2 },
+      { produitId: 21, nom: 'Pain', quantite: 1 },
+      { produitId: 22, nom: 'Nutella', quantite: 1 },
+    ]);
+    expect(close).toHaveBeenCalledWith(maListe);
   });
 });

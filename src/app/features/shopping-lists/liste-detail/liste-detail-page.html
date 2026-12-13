@@ -22,19 +22,28 @@
           </p>
         </div>
         <div class="actions">
-          <button mat-stroked-button type="button" (click)="basculerArchive()" [disabled]="action()">
-            <mat-icon [svgIcon]="l.archivee ? 'restaurer' : 'archiver'" aria-hidden="true" />
-            {{ l.archivee ? 'Restaurer' : 'Archiver' }}
-          </button>
-          <button mat-stroked-button type="button" class="supprimer" (click)="supprimer()" [disabled]="action()">
-            <mat-icon svgIcon="supprimer" aria-hidden="true" />Supprimer
-          </button>
+          @if (!l.archivee) {
+            <button mat-flat-button type="button" (click)="ajouterArticles()">
+              <mat-icon svgIcon="ajouter" aria-hidden="true" />Ajouter des articles
+            </button>
+          }
+          @if (l.principale) {
+            <a mat-stroked-button routerLink="/liste"><mat-icon svgIcon="voir" aria-hidden="true" />Gérer Ma liste</a>
+          } @else {
+            <button mat-stroked-button type="button" (click)="basculerArchive()" [disabled]="action()">
+              <mat-icon [svgIcon]="l.archivee ? 'restaurer' : 'archiver'" aria-hidden="true" />
+              {{ l.archivee ? 'Restaurer' : 'Archiver' }}
+            </button>
+            <button mat-stroked-button type="button" class="supprimer" (click)="supprimer()" [disabled]="action()">
+              <mat-icon svgIcon="supprimer" aria-hidden="true" />Supprimer
+            </button>
+          }
         </div>
       </header>
 
       @if (l.archivee) {
         <p class="bandeau bandeau--archivee"><mat-icon svgIcon="archiver" aria-hidden="true" />Liste archivée : elle se consulte, mais ne se coche plus.</p>
-      } @else if (terminee()) {
+      } @else if (terminee() && !l.principale) {
         <p class="bandeau bandeau--terminee" role="status">
           <mat-icon svgIcon="coherent" aria-hidden="true" />Tout est acheté ! Tu peux archiver cette liste.
         </p>

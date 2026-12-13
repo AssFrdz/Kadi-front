@@ -1,12 +1,14 @@
 import { LigneListe, ListeCourses } from './shopping-list.model';
 
-const ligne = (produitId: number, nom: string, quantite = 1, coche = false): LigneListe => ({ produitId, nom, quantite, coche });
+const ligne = (produitId: number, nom: string, quantite = 1, coche = false): LigneListe =>
+  ({ id: `ligne-${produitId}`, produitId, nom, quantite, coche });
 
-/** Listes de démonstration, en attendant le branchement sur l'API. */
+/** Listes de démonstration, pour les tests des écrans. */
 export const LISTES_MOCK: readonly ListeCourses[] = [
   {
     id: 1,
     nom: 'Courses semaine prochaine',
+    principale: false,
     dateCreation: '2026-12-12T18:10:00',
     archivee: false,
     ticketSourceId: 3,
@@ -21,6 +23,7 @@ export const LISTES_MOCK: readonly ListeCourses[] = [
   {
     id: 2,
     nom: 'Barbecue',
+    principale: false,
     dateCreation: '2026-12-08T09:30:00',
     archivee: false,
     ticketSourceId: null,
@@ -42,6 +45,7 @@ export const LISTES_MOCK: readonly ListeCourses[] = [
   {
     id: 3,
     nom: 'Courses Noël',
+    principale: false,
     dateCreation: '2026-12-01T20:45:00',
     archivee: false,
     ticketSourceId: null,
@@ -55,6 +59,7 @@ export const LISTES_MOCK: readonly ListeCourses[] = [
   {
     id: 4,
     nom: 'Rentrée de novembre',
+    principale: false,
     dateCreation: '2026-11-03T11:00:00',
     archivee: true,
     ticketSourceId: null,

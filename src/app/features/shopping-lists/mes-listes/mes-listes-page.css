@@ -33,7 +33,6 @@ mat-card-content { display: grid; gap: var(--e3); margin-top: var(--e3); }
 
 .carte-liste--f1 { --mat-card-outlined-outline-color: var(--trait); }
 .origine--f1 { background: var(--papier-fonce); }
-.note-f1 { color: var(--encre-douce); font-size: 0.875rem; }
 
 mat-card-actions { display: flex; gap: var(--e2); margin-top: auto; padding: var(--e3) var(--e4) var(--e4); }
 .supprimer { margin-left: auto; color: var(--erreur); }

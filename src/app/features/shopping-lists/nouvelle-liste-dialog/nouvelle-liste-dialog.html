@@ -1,13 +1,17 @@
-<h2 mat-dialog-title>Nouvelle liste</h2>
+<h2 mat-dialog-title>{{ cible ? 'Ajouter à « ' + cible.nom + ' »' : 'Nouvelle liste' }}</h2>
 
 <mat-dialog-content>
   <form id="form-nouvelle-liste" (submit)="$event.preventDefault(); creer()">
+    @if (!cible) {
     <mat-form-field appearance="outline" class="champ">
       <mat-label>Nom de la liste</mat-label>
       <input matInput required [attr.maxlength]="nomMax" [value]="nom()" (input)="nom.set($any($event.target).value)"
         placeholder="Courses semaine prochaine" [disabled]="creation()" />
       <mat-hint align="end">{{ nom().length }} / {{ nomMax }}</mat-hint>
     </mat-form-field>
+    } @else {
+      <p class="aide">Un produit déjà dans la liste voit sa quantité augmentée.</p>
+    }
   </form>
 
   @if (frequentsDisponibles().length) {
@@ -78,6 +82,6 @@
   <button mat-button type="button" mat-dialog-close [disabled]="creation()">Annuler</button>
   <button mat-flat-button type="submit" form="form-nouvelle-liste" [disabled]="!peutCreer()">
     @if (creation()) { <mat-spinner diameter="18" aria-hidden="true" /> }
-    Créer
+    {{ cible ? 'Ajouter' : 'Créer' }}
   </button>
 </mat-dialog-actions>

@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -9,24 +9,17 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, filter, finalize, map, of, switchMap } from 'rxjs';
+import { filter, finalize, switchMap } from 'rxjs';
 import { UtilisateurCourantService } from '../../../core/utilisateur/utilisateur-courant.service';
-import { ListeApi } from '../../liste/liste-api';
 import { DateCourtePipe } from '../../ticket/partage/format';
 import { confirmer } from '../confirmation-dialog/confirmation-dialog';
 import { ouvrirNouvelleListe } from '../nouvelle-liste-dialog/nouvelle-liste-dialog';
 import { ShoppingListsApiService } from '../shopping-lists-api';
 import { ListeCourses, nombreCoches } from '../shopping-list.model';
 
-/** La liste personnelle de F1, enregistrée en base : une seule par utilisateur, gérée sur /liste. */
-interface MaListeF1 {
-  nombreLignes: number;
-  nombrePersonnalises: number;
-}
-
 /**
- * /shopping-lists : listes actives et archivées. La liste personnelle de F1 (« Ma liste », la seule enregistrée
- * dans le back) apparaît en tête des listes actives ; les autres listes sont encore simulées côté front.
+ * /shopping-lists : listes actives et archivées, enregistrées dans le back. La liste principale (« Ma liste » de F1)
+ * vient en tête ; elle ne s'archive ni ne se supprime, et s'ouvre sur /liste.
  */
 @Component({
   selector: 'kadi-mes-listes-page',
@@ -45,16 +38,12 @@ interface MaListeF1 {
   templateUrl: './mes-listes-page.html',
   styleUrl: './mes-listes-page.css',
 })
-export class MesListesPageComponent implements OnInit {
+export class MesListesPageComponent {
   private readonly api = inject(ShoppingListsApiService);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly utilisateur = inject(UtilisateurCourantService);
-  private readonly listeApi = inject(ListeApi);
-
-  /** null tant qu'elle n'est pas chargée, ou si l'API ne répond pas : la page reste utilisable sans elle. */
-  protected readonly maListe = signal<MaListeF1 | null>(null);
 
   protected readonly listes = signal<ListeCourses[]>([]);
   protected readonly chargement = signal(true);
@@ -65,25 +54,16 @@ export class MesListesPageComponent implements OnInit {
 
   protected readonly actives = computed(() => this.listes().filter((l) => !l.archivee));
   protected readonly archivees = computed(() => this.listes().filter((l) => l.archivee));
-  protected readonly nombreActives = computed(() => this.actives().length + (this.maListe() ? 1 : 0));
-
-  constructor() {
-    // Rechargée à chaque changement d'utilisateur simulé : chacun a sa propre liste F1.
-    toObservable(this.utilisateur.id).pipe(
-      switchMap((id) => (id === null ? of(null) : this.listeApi.consulter().pipe(
-        map(({ lignes }) => ({
-          nombreLignes: lignes.length,
-          nombrePersonnalises: lignes.filter((l) => l.type === 'BESOIN_PERSONNALISE').length,
-        })),
-        catchError(() => of(null)),
-      ))),
-      takeUntilDestroyed(),
-    ).subscribe((liste) => this.maListe.set(liste));
-  }
   protected readonly coches = nombreCoches;
 
-  ngOnInit(): void {
-    this.charger();
+  constructor() {
+    // Rechargées à chaque changement d'utilisateur simulé : chacun a ses propres listes.
+    toObservable(this.utilisateur.id).pipe(takeUntilDestroyed()).subscribe(() => this.charger());
+  }
+
+  /** Nombre de besoins personnalisés (articles hors catalogue) de la liste. */
+  protected personnalises(liste: ListeCourses): number {
+    return liste.lignes.filter((l) => l.besoinPersonnelId != null).length;
   }
 
   protected charger(): void {
@@ -105,6 +85,11 @@ export class MesListesPageComponent implements OnInit {
         void this.router.navigate(['/shopping-lists', liste.id]);
       }
     });
+  }
+
+  /** La principale s'ouvre sur la page de F1, qui gère aussi les quantités et la fusion. */
+  protected lien(liste: ListeCourses): string | (string | number)[] {
+    return liste.principale ? '/liste' : ['/shopping-lists', liste.id];
   }
 
   protected progression(liste: ListeCourses): number {

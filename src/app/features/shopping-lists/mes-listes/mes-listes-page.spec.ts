@@ -1,22 +1,31 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { UtilisateurCourantService } from '../../../core/utilisateur/utilisateur-courant.service';
-import { ListeApi } from '../../liste/liste-api';
 import { provideIconesTicket } from '../../ticket/partage/icones';
 import { ShoppingListsApiService } from '../shopping-lists-api';
+import { LISTES_MOCK } from '../shopping-lists-mocks';
+import { ListeCourses } from '../shopping-list.model';
 import { MesListesPageComponent } from './mes-listes-page';
 
 describe('MesListesPageComponent', () => {
-  function creer(consulter: () => unknown): HTMLElement {
+  const principale: ListeCourses = {
+    id: 50, nom: 'Ma liste', principale: true, archivee: false, dateCreation: '2026-12-01T10:00:00Z', ticketSourceId: null,
+    lignes: [
+      { id: 'a', produitId: 13, besoinPersonnelId: null, nom: 'Lait', quantite: 1, coche: false },
+      { id: 'b', produitId: null, besoinPersonnelId: 51, nom: 'BN CHOC X2', quantite: 1, coche: false },
+      { id: 'c', produitId: null, besoinPersonnelId: 52, nom: 'EAU MINERALE', quantite: 1, coche: false },
+    ],
+  };
+
+  function creer(getListes: () => Observable<ListeCourses[]>): HTMLElement {
     TestBed.configureTestingModule({
       imports: [MesListesPageComponent],
       providers: [
         provideRouter([]),
         provideIconesTicket(),
-        { provide: ShoppingListsApiService, useValue: { getListes: () => of([]) } },
-        { provide: ListeApi, useValue: { consulter } },
+        { provide: ShoppingListsApiService, useValue: { getListes } },
         { provide: UtilisateurCourantService, useValue: { id: signal(1) } },
       ],
     });
@@ -27,21 +36,20 @@ describe('MesListesPageComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('affiche la liste enregistrée de F1 en tête des listes actives', () => {
-    const element = creer(() => of({
-      lignes: [{ type: 'PRODUIT' }, { type: 'BESOIN_PERSONNALISE' }, { type: 'BESOIN_PERSONNALISE' }],
-    }));
+  it('affiche la liste principale, sans archivage ni suppression, et ouvre /liste', () => {
+    const element = creer(() => of([principale, structuredClone(LISTES_MOCK[0])]));
 
     expect(element.querySelector('a[href="/liste"]')).not.toBeNull();
-    expect(element.textContent).toContain('3 articles');
+    expect(element.textContent).toContain('3 produits');
     expect(element.textContent).toContain('dont 2 personnalisés');
-    expect(element.textContent).not.toContain('Aucune liste en cours');
+    expect(element.querySelector('button[aria-label="Archiver Ma liste"]')).toBeNull();
+    expect(element.querySelector('button[aria-label="Supprimer Ma liste"]')).toBeNull();
+    expect(element.querySelector(`button[aria-label="Archiver ${LISTES_MOCK[0].nom}"]`)).not.toBeNull();
   });
 
-  it('reste utilisable si la liste F1 ne se charge pas', () => {
+  it('propose de réessayer si les listes ne se chargent pas', () => {
     const element = creer(() => throwError(() => new Error('API éteinte')));
 
-    expect(element.querySelector('a[href="/liste"]')).toBeNull();
-    expect(element.textContent).toContain('Aucune liste en cours');
+    expect(element.textContent).toContain('Je n’ai pas pu charger tes listes');
   });
 });

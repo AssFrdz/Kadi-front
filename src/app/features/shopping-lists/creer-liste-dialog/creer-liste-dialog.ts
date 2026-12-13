@@ -7,12 +7,16 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Observable, finalize, map, of, switchMap } from 'rxjs';
+import { MatSelectModule } from '@angular/material/select';
+import { Observable, catchError, finalize, map, of, switchMap } from 'rxjs';
 import { DateAchatPipe } from '../../ticket/partage/format';
 import { TicketsApiService } from '../../ticket/tickets-api';
 import { ArticleInconnu, ProduitAchete } from '../../ticket/ticket.model';
 import { ShoppingListsApiService } from '../shopping-lists-api';
-import { ListeCourses, NOM_LISTE_MAX, NouvelleListe } from '../shopping-list.model';
+import { ArticleAAjouter, ListeCourses, NOM_LISTE_MAX } from '../shopping-list.model';
+
+/** Liste qui recevra les articles : une nouvelle liste, ou l'identifiant d'une liste active. */
+export type ListeCible = 'nouvelle' | number;
 
 export interface CreerListeDonnees {
   ticketId: number;
@@ -21,10 +25,11 @@ export interface CreerListeDonnees {
 }
 
 /**
- * « Créer une liste depuis ce ticket » : nom de la liste et produits à reprendre, tous cochés au départ.
+ * « Créer une liste depuis ce ticket » : liste qui reçoit les articles (une nouvelle liste, nommée ici, ou une liste
+ * active déjà enregistrée, « Ma liste » comprise) et produits à reprendre, tous cochés au départ.
  * Les articles que le catalogue n'a pas reconnus sont proposés aussi : ceux laissés cochés sont enregistrés comme
  * besoins personnalisés (F1), identifiables dans la liste et soumis à la modération de l'administrateur.
- * Se ferme avec la liste créée, ou undefined si l'utilisateur annule.
+ * Se ferme avec la liste créée ou complétée, ou undefined si l'utilisateur annule.
  */
 @Component({
   selector: 'kadi-creer-liste-dialog',
@@ -36,6 +41,7 @@ export interface CreerListeDonnees {
     MatInputModule,
     MatListModule,
     MatProgressSpinnerModule,
+    MatSelectModule,
     DateAchatPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,6 +57,9 @@ export class CreerListeDialogComponent {
 
   protected readonly nomMax = NOM_LISTE_MAX;
   protected readonly nom = signal('Courses semaine prochaine');
+  protected readonly cible = signal<ListeCible>('nouvelle');
+  /** Listes actives qui peuvent recevoir les articles ; vide si elles n'ont pas pu être chargées. */
+  protected readonly listesActives = signal<ListeCourses[]>([]);
   protected readonly produits = signal<ProduitAchete[]>([]);
   protected readonly selection = signal<ReadonlySet<number>>(new Set());
   protected readonly inconnus = signal<ArticleInconnu[]>([]);
@@ -60,10 +69,12 @@ export class CreerListeDialogComponent {
   protected readonly creation = signal(false);
   protected readonly erreur = signal('');
 
+  protected readonly nouvelle = computed(() => this.cible() === 'nouvelle');
   protected readonly nomValide = computed(() => this.nom().trim().length > 0 && this.nom().length <= NOM_LISTE_MAX);
   protected readonly toutSelectionne = computed(() => this.selection().size === this.produits().length);
   protected readonly nombreChoisis = computed(() => this.selection().size + this.selectionInconnus().size);
-  protected readonly peutCreer = computed(() => this.nomValide() && this.nombreChoisis() > 0 && !this.creation());
+  protected readonly peutCreer = computed(() =>
+    (!this.nouvelle() || this.nomValide()) && this.nombreChoisis() > 0 && !this.creation());
 
   constructor() {
     this.tickets.getContenuTicket(this.donnees.ticketId).pipe(
@@ -78,6 +89,12 @@ export class CreerListeDialogComponent {
       },
       error: () => this.erreur.set('Je n’ai pas pu lire les produits de ce ticket.'),
     });
+    // Sans les listes existantes, on peut toujours créer une nouvelle liste.
+    this.listes.getListes().pipe(
+      map((listes) => listes.filter((l) => !l.archivee)),
+      catchError(() => of([])),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((listes) => this.listesActives.set(listes));
   }
 
   protected basculer(produitId: number, choisi: boolean): void {
@@ -115,7 +132,7 @@ export class CreerListeDialogComponent {
     this.creation.set(true);
     this.erreur.set('');
     this.ref.disableClose = true;
-    const produits: NouvelleListe['lignes'] = this.produits()
+    const produits: ArticleAAjouter[] = this.produits()
       .filter((p) => this.selection().has(p.produitId))
       .map(({ produitId, nom, quantite }) => ({ produitId, nom, quantite }));
     const rangs = this.inconnus().filter((a) => this.selectionInconnus().has(a.rang)).map((a) => a.rang);
@@ -126,7 +143,12 @@ export class CreerListeDialogComponent {
         ...produits,
         ...conserves.map((b) => ({ produitId: null, besoinPersonnelId: b.besoinId, nom: b.libelle, quantite: 1 })),
       ]),
-      switchMap((lignes) => this.listes.creerListe({ nom: this.nom(), ticketSourceId: this.donnees.ticketId, lignes })),
+      switchMap((lignes) => {
+        const cible = this.cible();
+        return cible === 'nouvelle'
+          ? this.listes.creerListe({ nom: this.nom(), ticketSourceId: this.donnees.ticketId, lignes })
+          : this.listes.ajouter(cible, lignes);
+      }),
       finalize(() => {
         this.creation.set(false);
         this.ref.disableClose = false;
@@ -134,7 +156,9 @@ export class CreerListeDialogComponent {
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (liste) => this.ref.close(liste),
-      error: () => this.erreur.set('La liste n’a pas pu être créée. Réessaie.'),
+      error: () => this.erreur.set(this.nouvelle()
+        ? 'La liste n’a pas pu être créée. Réessaie.'
+        : 'Les articles n’ont pas pu être ajoutés à la liste. Réessaie.'),
     });
   }
 }

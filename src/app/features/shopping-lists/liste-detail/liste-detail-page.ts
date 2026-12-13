@@ -12,6 +12,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EMPTY, catchError, filter, finalize, map, switchMap, tap } from 'rxjs';
 import { DateCourtePipe } from '../../ticket/partage/format';
+import { ouvrirAjoutArticles } from '../nouvelle-liste-dialog/nouvelle-liste-dialog';
 import { confirmer } from '../confirmation-dialog/confirmation-dialog';
 import { ShoppingListsApiService } from '../shopping-lists-api';
 import { LigneListe, ListeCourses, cleLigne, nombreCoches } from '../shopping-list.model';
@@ -90,6 +91,20 @@ export class ListeDetailPageComponent {
         this.appliquer(cle, !coche);
         this.annonce.set(`Je n’ai pas pu enregistrer « ${ligne.nom} ». Réessaie.`);
       },
+    });
+  }
+
+  /** Ajoute des produits du catalogue ou des achats fréquents à cette liste. */
+  protected ajouterArticles(): void {
+    const liste = this.liste();
+    if (!liste || liste.archivee) {
+      return;
+    }
+    ouvrirAjoutArticles(this.dialog, liste).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((completee) => {
+      if (completee) {
+        this.liste.set(completee);
+        this.annonce.set('Produits ajoutés à la liste.');
+      }
     });
   }
 

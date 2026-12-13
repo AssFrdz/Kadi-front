@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -20,6 +20,7 @@ interface ProduitChoisi {
 /**
  * « Nouvelle liste » : une liste partie de zéro. Les produits viennent du catalogue,
  * ou d'un clic sur ceux que l'utilisateur achète le plus souvent (historique d'achats).
+ * Ouverte avec une liste existante, la même boîte ajoute les produits choisis à cette liste.
  */
 @Component({
   selector: 'kadi-nouvelle-liste-dialog',
@@ -30,6 +31,8 @@ interface ProduitChoisi {
 })
 export class NouvelleListeDialogComponent {
   private readonly ref = inject<MatDialogRef<NouvelleListeDialogComponent, ListeCourses>>(MatDialogRef);
+  /** Liste à compléter ; null pour créer une nouvelle liste. */
+  protected readonly cible = inject<ListeCourses | null>(MAT_DIALOG_DATA, { optional: true }) ?? null;
   private readonly catalogue = inject(CatalogueApi);
   private readonly listes = inject(ShoppingListsApiService);
   private readonly destroyRef = inject(DestroyRef);
@@ -47,7 +50,8 @@ export class NouvelleListeDialogComponent {
   protected readonly erreur = signal('');
 
   protected readonly nomValide = computed(() => this.nom().trim().length > 0 && this.nom().length <= NOM_LISTE_MAX);
-  protected readonly peutCreer = computed(() => this.nomValide() && this.choisis().length > 0 && !this.creation());
+  protected readonly peutCreer = computed(() =>
+    (this.cible !== null || this.nomValide()) && this.choisis().length > 0 && !this.creation());
   /** Les achats fréquents pas encore ajoutés. */
   protected readonly frequentsDisponibles = computed(() => {
     const ids = new Set(this.choisis().map((p) => p.produitId));
@@ -111,7 +115,10 @@ export class NouvelleListeDialogComponent {
     this.erreur.set('');
     this.ref.disableClose = true;
     const lignes = this.choisis().map(({ produitId, nom }) => ({ produitId, nom, quantite: 1 }));
-    this.listes.creerListe({ nom: this.nom(), ticketSourceId: null, lignes }).pipe(
+    const envoi = this.cible
+      ? this.listes.ajouter(this.cible.id, lignes)
+      : this.listes.creerListe({ nom: this.nom(), ticketSourceId: null, lignes });
+    envoi.pipe(
       finalize(() => {
         this.creation.set(false);
         this.ref.disableClose = false;
@@ -119,7 +126,9 @@ export class NouvelleListeDialogComponent {
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (liste) => this.ref.close(liste),
-      error: () => this.erreur.set('La liste n’a pas pu être créée. Réessaie.'),
+      error: () => this.erreur.set(this.cible
+        ? 'Les produits n’ont pas pu être ajoutés. Réessaie.'
+        : 'La liste n’a pas pu être créée. Réessaie.'),
     });
   }
 }
@@ -128,6 +137,18 @@ export class NouvelleListeDialogComponent {
 export function ouvrirNouvelleListe(dialog: MatDialog): Observable<ListeCourses | undefined> {
   return dialog
     .open<NouvelleListeDialogComponent, void, ListeCourses>(NouvelleListeDialogComponent, {
+      width: '560px',
+      maxWidth: 'calc(100vw - 24px)',
+      autoFocus: 'first-tabbable',
+    })
+    .afterClosed();
+}
+
+/** Ouvre la boîte en mode ajout à `liste` ; émet la liste complétée, ou undefined si l'utilisateur annule. */
+export function ouvrirAjoutArticles(dialog: MatDialog, liste: ListeCourses): Observable<ListeCourses | undefined> {
+  return dialog
+    .open<NouvelleListeDialogComponent, ListeCourses, ListeCourses>(NouvelleListeDialogComponent, {
+      data: liste,
       width: '560px',
       maxWidth: 'calc(100vw - 24px)',
       autoFocus: 'first-tabbable',

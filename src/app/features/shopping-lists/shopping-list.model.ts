@@ -1,6 +1,8 @@
-/** Listes de courses, recréées notamment à partir des tickets importés. */
+/** Listes de courses enregistrées (GET /api/v1/listes), recréées notamment à partir des tickets importés. */
 
 export interface LigneListe {
+  /** Identifiant de la ligne dans sa liste (UUID du back). */
+  id: string;
   /** Produit du catalogue ; null pour un besoin personnalisé. */
   produitId: number | null;
   /** Besoin personnalisé de F1 (article inconnu conservé depuis un ticket) ; absent pour un produit. */
@@ -14,6 +16,8 @@ export interface LigneListe {
 export interface ListeCourses {
   id: number;
   nom: string;
+  /** « Ma liste » (F1) : la liste principale, qui ne s'archive ni ne se supprime. */
+  principale: boolean;
   /** Date ISO 8601. */
   dateCreation: string;
   archivee: boolean;
@@ -22,18 +26,21 @@ export interface ListeCourses {
   lignes: LigneListe[];
 }
 
+/** Article à ajouter : un produit du catalogue, ou un besoin personnalisé déjà créé. */
+export type ArticleAAjouter = Pick<LigneListe, 'produitId' | 'besoinPersonnelId' | 'nom' | 'quantite'>;
+
 /** Ce qu'envoie la boîte de dialogue de création. */
 export interface NouvelleListe {
   nom: string;
   ticketSourceId: number | null;
-  lignes: Pick<LigneListe, 'produitId' | 'besoinPersonnelId' | 'nom' | 'quantite'>[];
+  lignes: ArticleAAjouter[];
 }
 
 export const NOM_LISTE_MAX = 80;
 
-/** Identifie une ligne dans sa liste : un produit et un besoin personnalisé peuvent avoir le même numéro. */
-export function cleLigne(ligne: Pick<LigneListe, 'produitId' | 'besoinPersonnelId'>): string {
-  return ligne.besoinPersonnelId != null ? `besoin-${ligne.besoinPersonnelId}` : `produit-${ligne.produitId}`;
+/** Identifie une ligne dans sa liste. */
+export function cleLigne(ligne: Pick<LigneListe, 'id'>): string {
+  return ligne.id;
 }
 
 export function nombreCoches(liste: ListeCourses): number {
