@@ -1,51 +1,44 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, delay, of, throwError } from 'rxjs';
+import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
+import { BASE_API } from '../../shared/api';
+import { TicketApiService } from './ticket-api';
+import { TicketResumeDto, resumer } from './ticket-dto';
 import { ProduitAchete, ProduitFrequent, Ticket, TicketHistorique } from './ticket.model';
-import { TicketsMockStore } from './tickets-mock-store';
-
-const LATENCE_MS = 500;
 
 /**
- * Historique d'achats : les tickets importés, relus pour en refaire des listes de courses. Simulé en mémoire.
- * L'import et la correction restent dans TicketApiService.
+ * Historique d'achats : les tickets importés, relus pour en refaire des listes de courses.
+ * S'appuie sur `GET /tickets` et `GET /tickets/{id}` ; les regroupements par produit sont calculés ici.
  */
 @Injectable({ providedIn: 'root' })
 export class TicketsApiService {
-  private readonly store = inject(TicketsMockStore);
+  private readonly http = inject(HttpClient);
+  private readonly ticketApi = inject(TicketApiService);
 
-  /** GET /tickets : du plus récent au plus ancien. */
+  /** Du plus récent au plus ancien, comme les renvoie le back. */
   getHistorique(): Observable<TicketHistorique[]> {
-    const historique = [...this.store.tickets.values()]
-      .map(resumer)
-      .sort((a, b) => (b.acheteLe ?? '').localeCompare(a.acheteLe ?? ''));
-    return of(historique).pipe(delay(LATENCE_MS));
+    return this.tousLesTickets().pipe(map((tickets) => tickets.map(resumer)));
   }
 
-  /** GET /tickets/{id}/produits : les produits reconnus du ticket, une entrée par produit. */
+  /** Les produits reconnus du ticket, une entrée par produit. */
   getProduitsAchetes(ticketId: number): Observable<ProduitAchete[]> {
-    const ticket = this.store.tickets.get(ticketId);
-    if (!ticket) {
-      return throwError(() => new HttpErrorResponse({ status: 404, error: { detail: 'Ticket introuvable' } }));
-    }
-    return of(produitsAchetes(ticket)).pipe(delay(LATENCE_MS));
+    return this.ticketApi.getTicket(ticketId).pipe(map(produitsAchetes));
   }
 
-  /** GET /tickets/produits-frequents?limite= : les produits achetés sur le plus de tickets. */
+  /** Les produits achetés sur le plus de tickets. */
   getProduitsFrequents(limite = 5): Observable<ProduitFrequent[]> {
-    return of(produitsFrequents([...this.store.tickets.values()]).slice(0, limite)).pipe(delay(LATENCE_MS));
+    return this.tousLesTickets().pipe(map((tickets) => produitsFrequents(tickets).slice(0, limite)));
   }
-}
 
-function resumer(ticket: Ticket): TicketHistorique {
-  return {
-    id: ticket.id,
-    enseigne: ticket.nomMagasinLu,
-    acheteLe: ticket.acheteLe,
-    total: ticket.totalImprime ?? ticket.totalCalcule,
-    nombreArticles: ticket.lignes.length,
-    nombreProduitsReconnus: ticket.lignes.filter((ligne) => ligne.produitId !== null).length,
-  };
+  /**
+   * `GET /tickets` ne donne que des résumés : on relit chaque ticket pour connaître ses produits.
+   * Un appel par ticket suffit pour l'historique d'un utilisateur ; un endpoint dédié pourra le remplacer.
+   */
+  private tousLesTickets(): Observable<Ticket[]> {
+    return this.http.get<TicketResumeDto[]>(`${BASE_API}/tickets`).pipe(
+      switchMap((resumes) => (resumes.length ? forkJoin(resumes.map((r) => this.ticketApi.getTicket(r.id))) : of([]))),
+    );
+  }
 }
 
 /** Regroupe les lignes par produit ; un produit pesé (0,532 kg) compte pour une unité. */

@@ -1,19 +1,18 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, defer, delay, of, throwError } from 'rxjs';
-import { PRODUITS_MOCK, RAPPROCHEMENTS_MOCK, TICKET_A_CORRIGER } from './ticket-mocks';
-import { TicketsMockStore } from './tickets-mock-store';
+import { Observable, delay, map, of, tap, throwError } from 'rxjs';
+import { BASE_API } from '../../shared/api';
+import { PRODUITS_MOCK, RAPPROCHEMENTS_MOCK } from './ticket-mocks';
 import {
   DemandeImportTicket,
   NouveauProduit,
   Produit,
   Rapprochement,
-  TYPES_ACCEPTES,
   Ticket,
-  verifierFichier,
 } from './ticket.model';
+import { TicketDetailDto, TicketImporteDto, depuisDetail, depuisImport } from './ticket-dto';
 
-/** Latence simulée, pour voir les états de chargement. */
+/** Latence simulée des écrans d'administration, pour voir les états de chargement. */
 const LATENCE_MS = 700;
 
 const copier = <T>(valeur: T): T => structuredClone(valeur);
@@ -24,50 +23,65 @@ function erreur(status: number, detail: string): Observable<never> {
 }
 
 /**
- * API F4, simulée en mémoire.
- * Chaque méthode indique la route REST qu'elle remplacera ; les erreurs reprennent les statuts du back
- * pour que les écrans les gèrent déjà comme en vrai.
+ * API F4. L'import et la lecture d'un ticket appellent le back (`POST /tickets`, `GET /tickets/{id}`).
+ * La modération des rapprochements et la correction d'une ligne n'ont pas encore de route : elles restent
+ * simulées en mémoire, avec les statuts d'erreur du back pour que les écrans les gèrent déjà.
  */
 @Injectable({ providedIn: 'root' })
 export class TicketApiService {
-  /** Partagé avec TicketsApiService : un ticket importé apparaît dans l'historique. */
-  private readonly store = inject(TicketsMockStore);
-  private readonly tickets = this.store.tickets;
+  private readonly http = inject(HttpClient);
+  /**
+   * Réponses d'import de la session. `GET /tickets/{id}` ne renvoie ni la correction proposée, ni les lignes
+   * suspectes, ni le numéro du ticket : on les reprend de l'import pour les afficher juste après.
+   */
+  private readonly imports = new Map<number, Ticket>();
   private rapprochements: Rapprochement[] = copier([...RAPPROCHEMENTS_MOCK]);
   private readonly produits: Produit[] = copier([...PRODUITS_MOCK]);
 
   /** POST /tickets (multipart : fichier, reutiliserPrix, reutiliserCatalogue). */
   uploadTicket(demande: DemandeImportTicket): Observable<Ticket> {
-    const probleme = verifierFichier(demande.fichier);
-    if (probleme) {
-      return erreur(TYPES_ACCEPTES.includes(demande.fichier.type) ? 422 : 415, probleme);
-    }
-    return defer(() => {
-      const ticket = this.store.ajouter({ ...copier(TICKET_A_CORRIGER), acheteLe: new Date().toISOString().slice(0, 19) });
-      return of(copier(ticket));
-    }).pipe(delay(LATENCE_MS * 2));
+    const formulaire = new FormData();
+    formulaire.append('fichier', demande.fichier);
+    formulaire.append('reutiliserPrix', String(demande.reutiliserPrix));
+    formulaire.append('reutiliserCatalogue', String(demande.reutiliserCatalogue));
+    return this.http.post<TicketImporteDto>(`${BASE_API}/tickets`, formulaire).pipe(
+      map(depuisImport),
+      tap((ticket) => this.imports.set(ticket.id, ticket)),
+      map(copier),
+    );
   }
 
-  /** GET /tickets/{id}. */
+  /** GET /tickets/{id}, complété par la réponse de l'import s'il vient d'avoir lieu. */
   getTicket(id: number): Observable<Ticket> {
-    const ticket = this.tickets.get(id);
-    return ticket ? of(copier(ticket)).pipe(delay(LATENCE_MS)) : erreur(404, 'Ticket introuvable');
+    return this.http.get<TicketDetailDto>(`${BASE_API}/tickets/${id}`).pipe(
+      map((dto) => {
+        const lu = depuisDetail(dto);
+        const importe = this.imports.get(id);
+        return importe
+          ? { ...lu, numeroTicket: importe.numeroTicket, correction: importe.correction, rangsSuspects: importe.rangsSuspects,
+              lignesNonReconnues: importe.lignesNonReconnues, coherent: importe.coherent, message: importe.message }
+          : lu;
+      }),
+    );
   }
 
-  /** PATCH /tickets/{id}/lignes/{rang} : retient le montant corrigé (port CorrigerLigne). */
+  /**
+   * Accepte la correction proposée. Le back l'a déjà appliquée à l'import (le montant enregistré est le montant
+   * corrigé) ; faute de route `PATCH /tickets/{id}/lignes/{rang}`, l'acceptation n'est retenue que dans la session.
+   */
   corrigerLigne(ticketId: number, rang: number, montant: number): Observable<Ticket> {
-    const ticket = this.tickets.get(ticketId);
+    const ticket = this.imports.get(ticketId);
     const ligne = ticket?.lignes.find((l) => l.rang === rang);
     if (!ticket || !ligne) {
       return erreur(404, 'Ligne introuvable');
     }
     ligne.montant = montant;
     ticket.totalCalcule = Math.round(ticket.lignes.reduce((somme, l) => somme + (l.montant ?? 0), 0) * 100) / 100;
-    ticket.coherent = ticket.totalImprime === ticket.totalCalcule;
+    ticket.coherent = ticket.totalImprime === null || ticket.totalImprime === ticket.totalCalcule;
     if (ticket.correction?.rang === rang) {
       ticket.correction = null;
     }
-    return of(copier(ticket)).pipe(delay(LATENCE_MS));
+    return of(copier(ticket));
   }
 
   /** GET /admin/rapprochements : lignes A_VALIDER et INCONNUE de tous les tickets. */

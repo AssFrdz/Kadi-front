@@ -66,6 +66,8 @@ export interface Ticket {
   rangsSuspects: number[];
   lignesNonReconnues: string[];
   lignes: LigneTicket[];
+  /** Explication du back quand le magasin n'a pas été reconnu (prix non partagés) ; null sinon. */
+  message?: string | null;
 }
 
 /** Ligne soumise à l'administrateur (onglets « À valider » et « Produits inconnus »). */
