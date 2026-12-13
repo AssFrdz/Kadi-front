@@ -4,7 +4,15 @@ import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import { BASE_API } from '../../shared/api';
 import { TicketApiService } from './ticket-api';
 import { TicketResumeDto, resumer } from './ticket-dto';
-import { ProduitAchete, ProduitFrequent, Ticket, TicketHistorique } from './ticket.model';
+import {
+  ArticleInconnu,
+  BesoinConserve,
+  ContenuTicket,
+  ProduitAchete,
+  ProduitFrequent,
+  Ticket,
+  TicketHistorique,
+} from './ticket.model';
 
 /**
  * Historique d'achats : les tickets importés, relus pour en refaire des listes de courses.
@@ -23,6 +31,18 @@ export class TicketsApiService {
   /** Les produits reconnus du ticket, une entrée par produit. */
   getProduitsAchetes(ticketId: number): Observable<ProduitAchete[]> {
     return this.ticketApi.getTicket(ticketId).pipe(map(produitsAchetes));
+  }
+
+  /** Produits reconnus et articles inconnus du ticket, pour en faire une liste. */
+  getContenuTicket(ticketId: number): Observable<ContenuTicket> {
+    return this.ticketApi.getTicket(ticketId).pipe(
+      map((ticket) => ({ produits: produitsAchetes(ticket), inconnus: articlesInconnus(ticket) })),
+    );
+  }
+
+  /** POST /tickets/{id}/besoins-personnalises : les articles choisis deviennent des besoins personnalisés (F1). */
+  conserverArticles(ticketId: number, rangs: number[]): Observable<BesoinConserve[]> {
+    return this.http.post<BesoinConserve[]>(`${BASE_API}/tickets/${ticketId}/besoins-personnalises`, { rangs });
   }
 
   /** Les produits achetés sur le plus de tickets. */
@@ -57,6 +77,13 @@ export function produitsAchetes(ticket: Ticket): ProduitAchete[] {
     }
   }
   return [...parProduit.values()];
+}
+
+/** Lignes du ticket rattachées à aucun produit (INCONNUE), dans l'ordre du ticket. */
+export function articlesInconnus(ticket: Ticket): ArticleInconnu[] {
+  return ticket.lignes
+    .filter((ligne) => ligne.produitId === null && ligne.etat === 'INCONNUE')
+    .map(({ rang, libelle }) => ({ rang, libelle }));
 }
 
 /** Compte les tickets où chaque produit apparaît ; à égalité, le plus récemment acheté passe devant. */

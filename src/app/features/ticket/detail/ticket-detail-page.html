@@ -21,13 +21,13 @@
           <p class="sur-titre">TON ACHAT DU {{ (t.acheteLe | dateCourte).toUpperCase() }}</p>
           <h1>Ton ticket, <span class="feutre">ligne à ligne</span></h1>
         </div>
-        <button mat-flat-button type="button" class="action-principale" (click)="creerListe(t)" [disabled]="!aDesProduits()">
+        <button mat-flat-button type="button" class="action-principale" (click)="creerListe(t)" [disabled]="!aDesArticles()">
           <mat-icon svgIcon="liste" aria-hidden="true" />
           Créer une liste à partir de ce ticket
         </button>
       </div>
-      @if (!aDesProduits()) {
-        <p class="note">Aucun article n’est encore rattaché au catalogue : impossible d’en refaire une liste pour l’instant.</p>
+      @if (!aDesProduits() && aDesArticles()) {
+        <p class="note">Aucun article n’est encore rattaché au catalogue. Tu peux quand même en faire une liste : les articles seront gardés comme produits personnalisés.</p>
       }
 
       <!-- Résumé -->

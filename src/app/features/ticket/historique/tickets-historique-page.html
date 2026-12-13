@@ -63,7 +63,7 @@
               <a mat-stroked-button [routerLink]="['/historique', t.id]" [attr.aria-label]="'Voir le ticket ' + (t.enseigne ?? '') + ' du ' + (t.acheteLe | dateCourte)">
                 <mat-icon svgIcon="voir" aria-hidden="true" />Voir
               </a>
-              <button mat-flat-button type="button" (click)="creerListe(t)" [disabled]="t.nombreProduitsReconnus === 0"
+              <button mat-flat-button type="button" (click)="creerListe(t)" [disabled]="t.nombreArticles === 0"
                 [attr.aria-label]="'Créer une liste depuis le ticket ' + (t.enseigne ?? '') + ' du ' + (t.acheteLe | dateCourte)">
                 <mat-icon svgIcon="liste" aria-hidden="true" />Créer une liste
               </button>

@@ -134,6 +134,29 @@ export interface ProduitAchete {
   quantite: number;
 }
 
+/**
+ * Article lu sur le ticket mais rattaché à aucun produit du catalogue (ligne INCONNUE). L'utilisateur peut le
+ * conserver comme besoin personnalisé, comme une saisie inconnue de « Ma liste » (F1).
+ */
+export interface ArticleInconnu {
+  rang: number;
+  /** Libellé lu sur le ticket : « BN CHOC X2 ». */
+  libelle: string;
+}
+
+/** Ce qu'un ticket permet de reprendre dans une liste. */
+export interface ContenuTicket {
+  produits: ProduitAchete[];
+  inconnus: ArticleInconnu[];
+}
+
+/** Réponse de POST /tickets/{id}/besoins-personnalises : un besoin par ligne conservée. */
+export interface BesoinConserve {
+  rang: number;
+  besoinId: number;
+  libelle: string;
+}
+
 /** Produit le plus souvent racheté, sur tout l'historique d'achats. */
 export interface ProduitFrequent {
   produitId: number;

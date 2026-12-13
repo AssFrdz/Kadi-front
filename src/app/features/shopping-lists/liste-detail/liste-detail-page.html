@@ -47,10 +47,13 @@
         </div>
 
         <mat-list class="checklist" role="list">
-          @for (ligne of l.lignes; track ligne.produitId) {
+          @for (ligne of l.lignes; track cleLigne(ligne)) {
             <mat-list-item role="listitem" class="ligne" [class.ligne--cochee]="ligne.coche">
               <mat-checkbox [checked]="ligne.coche" [disabled]="l.archivee" (change)="cocher(ligne, $event.checked)">
                 <span class="nom">{{ ligne.nom }}</span>
+                @if (ligne.besoinPersonnelId != null) {
+                  <span class="pastille-perso">personnalisé</span>
+                }
                 @if (ligne.quantite > 1) {
                   <span class="quantite mono">× {{ ligne.quantite }}</span>
                 }

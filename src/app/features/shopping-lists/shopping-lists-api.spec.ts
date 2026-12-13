@@ -70,12 +70,12 @@ describe('ShoppingListsApiService (simulé)', () => {
   });
 
   it('coche, archive puis supprime une liste', async () => {
-    const cochee = await attendre(api.cocher(1, 11, true));
+    const cochee = await attendre(api.cocher(1, 'produit-11', true));
     expect(cochee.lignes.find((l) => l.produitId === 11)?.coche).toBe(true);
 
     const archivee = await attendre(api.archiver(1));
     expect(archivee.archivee).toBe(true);
-    const refus = firstValueFrom(api.cocher(1, 22, true)).catch((e: unknown) => e);
+    const refus = firstValueFrom(api.cocher(1, 'produit-22', true)).catch((e: unknown) => e);
     await vi.advanceTimersByTimeAsync(2000);
     expect(await refus).toMatchObject({ status: 409 });
 

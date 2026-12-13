@@ -20,9 +20,10 @@
 
   @if (chargement()) {
     <div class="etat" role="status"><mat-spinner diameter="32" aria-hidden="true" />Lecture des produits…</div>
-  } @else if (produits().length === 0 && !erreur()) {
-    <p class="etat">Aucun produit de ce ticket n’a été reconnu dans le catalogue : impossible d’en faire une liste.</p>
-  } @else if (produits().length) {
+  } @else if (produits().length === 0 && inconnus().length === 0 && !erreur()) {
+    <p class="etat">Ce ticket n’a aucun article à reprendre.</p>
+  }
+  @if (!chargement() && produits().length) {
     <div class="entete-produits">
       <span id="titre-produits" class="titre-produits">Produits <span class="compteur">{{ selection().size }} / {{ produits().length }}</span></span>
       <button mat-button type="button" (click)="toutBasculer()" [disabled]="creation()">
@@ -40,7 +41,25 @@
         </mat-list-option>
       }
     </mat-selection-list>
-    <p class="aide">Seuls les produits reconnus dans le catalogue peuvent être repris.</p>
+  }
+
+  @if (!chargement() && inconnus().length) {
+    <div class="entete-produits">
+      <span id="titre-inconnus" class="titre-produits">Articles non reconnus
+        <span class="compteur">{{ selectionInconnus().size }} / {{ inconnus().length }}</span></span>
+    </div>
+    <mat-selection-list class="produits" aria-labelledby="titre-inconnus" aria-describedby="aide-inconnus" [disabled]="creation()">
+      @for (a of inconnus(); track a.rang) {
+        <mat-list-option togglePosition="before" [selected]="selectionInconnus().has(a.rang)"
+          (selectedChange)="basculerInconnu(a.rang, $event)">
+          <span matListItemTitle class="libelle-ticket">{{ a.libelle }}</span>
+          <span matListItemMeta class="pastille-perso">personnalisé</span>
+        </mat-list-option>
+      }
+    </mat-selection-list>
+    <p id="aide-inconnus" class="aide">Le catalogue ne les a pas reconnus. Ceux que tu laisses cochés sont gardés comme
+      produits personnalisés, avec le libellé du ticket : tu les retrouves dans ta liste, et l’administrateur pourra
+      les corriger et les ajouter au catalogue.</p>
   }
 
   @if (erreur()) {

@@ -14,7 +14,7 @@ import { EMPTY, catchError, filter, finalize, map, switchMap, tap } from 'rxjs';
 import { DateCourtePipe } from '../../ticket/partage/format';
 import { confirmer } from '../confirmation-dialog/confirmation-dialog';
 import { ShoppingListsApiService } from '../shopping-lists-api';
-import { LigneListe, ListeCourses, nombreCoches } from '../shopping-list.model';
+import { LigneListe, ListeCourses, cleLigne, nombreCoches } from '../shopping-list.model';
 
 /** /shopping-lists/:id : la liste en checklist, avec sa progression. */
 @Component({
@@ -83,10 +83,11 @@ export class ListeDetailPageComponent {
     if (!liste || liste.archivee) {
       return;
     }
-    this.appliquer(ligne.produitId, coche);
-    this.api.cocher(liste.id, ligne.produitId, coche).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    const cle = cleLigne(ligne);
+    this.appliquer(cle, coche);
+    this.api.cocher(liste.id, cle, coche).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       error: () => {
-        this.appliquer(ligne.produitId, !coche);
+        this.appliquer(cle, !coche);
         this.annonce.set(`Je n’ai pas pu enregistrer « ${ligne.nom} ». Réessaie.`);
       },
     });
@@ -132,10 +133,12 @@ export class ListeDetailPageComponent {
     });
   }
 
-  private appliquer(produitId: number, coche: boolean): void {
+  protected readonly cleLigne = cleLigne;
+
+  private appliquer(cle: string, coche: boolean): void {
     this.liste.update((liste) => liste && {
       ...liste,
-      lignes: liste.lignes.map((l) => (l.produitId === produitId ? { ...l, coche } : l)),
+      lignes: liste.lignes.map((l) => (cleLigne(l) === cle ? { ...l, coche } : l)),
     });
   }
 }

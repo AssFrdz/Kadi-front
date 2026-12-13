@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, defer, delay, of, throwError } from 'rxjs';
 import { LISTES_MOCK } from './shopping-lists-mocks';
-import { ListeCourses, NOM_LISTE_MAX, NouvelleListe } from './shopping-list.model';
+import { ListeCourses, NOM_LISTE_MAX, NouvelleListe, cleLigne } from './shopping-list.model';
 
 const LATENCE_MS = 400;
 const copier = <T>(valeur: T): T => structuredClone(valeur);
@@ -55,10 +55,10 @@ export class ShoppingListsApiService {
     }).pipe(delay(LATENCE_MS));
   }
 
-  /** PATCH /listes/{id}/lignes/{produitId} { coche }. */
-  cocher(listeId: number, produitId: number, coche: boolean): Observable<ListeCourses> {
+  /** PATCH /listes/{id}/lignes/{cle} { coche } : la clé distingue un produit d'un besoin personnalisé. */
+  cocher(listeId: number, cle: string, coche: boolean): Observable<ListeCourses> {
     const liste = this.trouver(listeId);
-    const ligne = liste?.lignes.find((l) => l.produitId === produitId);
+    const ligne = liste?.lignes.find((l) => cleLigne(l) === cle);
     if (!liste || !ligne) {
       return erreur(404, 'Ligne introuvable');
     }

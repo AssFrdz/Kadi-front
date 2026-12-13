@@ -61,6 +61,8 @@ export class TicketDetailPageComponent {
     return ticket?.totalImprime == null ? null : Math.round((ticket.totalCalcule - ticket.totalImprime) * 100) / 100;
   });
   protected readonly aDesProduits = computed(() => this.ticket()?.lignes.some((ligne) => ligne.produitId !== null) ?? false);
+  /** Une liste peut aussi reprendre des articles inconnus, conservés comme besoins personnalisés. */
+  protected readonly aDesArticles = computed(() => (this.ticket()?.lignes.length ?? 0) > 0);
   protected readonly bilan = computed(() => {
     const lignes = this.ticket()?.lignes ?? [];
     return {

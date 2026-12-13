@@ -7,12 +7,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Observable, finalize } from 'rxjs';
+import { Observable, finalize, map, of, switchMap } from 'rxjs';
 import { DateAchatPipe } from '../../ticket/partage/format';
 import { TicketsApiService } from '../../ticket/tickets-api';
-import { ProduitAchete } from '../../ticket/ticket.model';
+import { ArticleInconnu, ProduitAchete } from '../../ticket/ticket.model';
 import { ShoppingListsApiService } from '../shopping-lists-api';
-import { ListeCourses, NOM_LISTE_MAX } from '../shopping-list.model';
+import { ListeCourses, NOM_LISTE_MAX, NouvelleListe } from '../shopping-list.model';
 
 export interface CreerListeDonnees {
   ticketId: number;
@@ -22,6 +22,8 @@ export interface CreerListeDonnees {
 
 /**
  * « Créer une liste depuis ce ticket » : nom de la liste et produits à reprendre, tous cochés au départ.
+ * Les articles que le catalogue n'a pas reconnus sont proposés aussi : ceux laissés cochés sont enregistrés comme
+ * besoins personnalisés (F1), identifiables dans la liste et soumis à la modération de l'administrateur.
  * Se ferme avec la liste créée, ou undefined si l'utilisateur annule.
  */
 @Component({
@@ -51,22 +53,28 @@ export class CreerListeDialogComponent {
   protected readonly nom = signal('Courses semaine prochaine');
   protected readonly produits = signal<ProduitAchete[]>([]);
   protected readonly selection = signal<ReadonlySet<number>>(new Set());
+  protected readonly inconnus = signal<ArticleInconnu[]>([]);
+  /** Rangs des articles inconnus à conserver. */
+  protected readonly selectionInconnus = signal<ReadonlySet<number>>(new Set());
   protected readonly chargement = signal(true);
   protected readonly creation = signal(false);
   protected readonly erreur = signal('');
 
   protected readonly nomValide = computed(() => this.nom().trim().length > 0 && this.nom().length <= NOM_LISTE_MAX);
   protected readonly toutSelectionne = computed(() => this.selection().size === this.produits().length);
-  protected readonly peutCreer = computed(() => this.nomValide() && this.selection().size > 0 && !this.creation());
+  protected readonly nombreChoisis = computed(() => this.selection().size + this.selectionInconnus().size);
+  protected readonly peutCreer = computed(() => this.nomValide() && this.nombreChoisis() > 0 && !this.creation());
 
   constructor() {
-    this.tickets.getProduitsAchetes(this.donnees.ticketId).pipe(
+    this.tickets.getContenuTicket(this.donnees.ticketId).pipe(
       finalize(() => this.chargement.set(false)),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
-      next: (produits) => {
+      next: ({ produits, inconnus }) => {
         this.produits.set(produits);
         this.selection.set(new Set(produits.map((p) => p.produitId)));
+        this.inconnus.set(inconnus);
+        this.selectionInconnus.set(new Set(inconnus.map((a) => a.rang)));
       },
       error: () => this.erreur.set('Je n’ai pas pu lire les produits de ce ticket.'),
     });
@@ -84,6 +92,18 @@ export class CreerListeDialogComponent {
     });
   }
 
+  protected basculerInconnu(rang: number, choisi: boolean): void {
+    this.selectionInconnus.update((rangs) => {
+      const suivante = new Set(rangs);
+      if (choisi) {
+        suivante.add(rang);
+      } else {
+        suivante.delete(rang);
+      }
+      return suivante;
+    });
+  }
+
   protected toutBasculer(): void {
     this.selection.set(this.toutSelectionne() ? new Set() : new Set(this.produits().map((p) => p.produitId)));
   }
@@ -95,10 +115,18 @@ export class CreerListeDialogComponent {
     this.creation.set(true);
     this.erreur.set('');
     this.ref.disableClose = true;
-    const lignes = this.produits()
+    const produits: NouvelleListe['lignes'] = this.produits()
       .filter((p) => this.selection().has(p.produitId))
       .map(({ produitId, nom, quantite }) => ({ produitId, nom, quantite }));
-    this.listes.creerListe({ nom: this.nom(), ticketSourceId: this.donnees.ticketId, lignes }).pipe(
+    const rangs = this.inconnus().filter((a) => this.selectionInconnus().has(a.rang)).map((a) => a.rang);
+    // Les articles inconnus sont d'abord enregistrés comme besoins personnalisés, puis repris dans la liste.
+    const besoins = rangs.length ? this.tickets.conserverArticles(this.donnees.ticketId, rangs) : of([]);
+    besoins.pipe(
+      map((conserves) => [
+        ...produits,
+        ...conserves.map((b) => ({ produitId: null, besoinPersonnelId: b.besoinId, nom: b.libelle, quantite: 1 })),
+      ]),
+      switchMap((lignes) => this.listes.creerListe({ nom: this.nom(), ticketSourceId: this.donnees.ticketId, lignes })),
       finalize(() => {
         this.creation.set(false);
         this.ref.disableClose = false;

@@ -8,16 +8,21 @@ import { ShoppingListsApiService } from '../shopping-lists-api';
 import { CreerListeDialogComponent } from './creer-liste-dialog';
 
 describe('CreerListeDialogComponent', () => {
-  const getProduitsAchetes = vi.fn();
+  const getContenuTicket = vi.fn();
+  const conserverArticles = vi.fn();
   const creerListe = vi.fn();
   const close = vi.fn();
 
   beforeEach(() => {
-    getProduitsAchetes.mockReset().mockReturnValue(of([
-      { produitId: 13, nom: 'Lait', quantite: 2 },
-      { produitId: 21, nom: 'Pain', quantite: 1 },
-      { produitId: 22, nom: 'Nutella', quantite: 1 },
-    ]));
+    getContenuTicket.mockReset().mockReturnValue(of({
+      produits: [
+        { produitId: 13, nom: 'Lait', quantite: 2 },
+        { produitId: 21, nom: 'Pain', quantite: 1 },
+        { produitId: 22, nom: 'Nutella', quantite: 1 },
+      ],
+      inconnus: [],
+    }));
+    conserverArticles.mockReset();
     creerListe.mockReset();
     close.mockReset();
     TestBed.configureTestingModule({
@@ -26,7 +31,7 @@ describe('CreerListeDialogComponent', () => {
         provideIconesTicket(),
         { provide: MAT_DIALOG_DATA, useValue: { ticketId: 3, enseigne: 'MARCHÉ DES HALLES', acheteLe: '2026-12-12T17:05:00' } },
         { provide: MatDialogRef, useValue: { close, disableClose: false } },
-        { provide: TicketsApiService, useValue: { getProduitsAchetes } },
+        { provide: TicketsApiService, useValue: { getContenuTicket, conserverArticles } },
         { provide: ShoppingListsApiService, useValue: { creerListe } },
       ],
     });
@@ -76,5 +81,50 @@ describe('CreerListeDialogComponent', () => {
     fixture.detectChanges();
     expect(creer.disabled).toBe(true);
     expect(creerListe).not.toHaveBeenCalled();
+  });
+
+  it('propose les articles inconnus et garde ceux laissés cochés comme produits personnalisés', async () => {
+    getContenuTicket.mockReturnValue(of({
+      produits: [{ produitId: 13, nom: 'Lait', quantite: 1 }],
+      inconnus: [{ rang: 2, libelle: 'BN CHOC X2' }, { rang: 4, libelle: 'EAU MINERALE' }],
+    }));
+    conserverArticles.mockReturnValue(of([{ rang: 2, besoinId: 51, libelle: 'BN CHOC X2' }]));
+    creerListe.mockReturnValue(of({ id: 9 }));
+    const fixture = TestBed.createComponent(CreerListeDialogComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.textContent).toContain('Articles non reconnus');
+    expect(element.textContent).toContain('2 / 2');
+    (element.querySelectorAll('mat-list-option')[2] as HTMLElement).click(); // décoche « EAU MINERALE »
+    fixture.detectChanges();
+
+    (element.querySelector('button[type="submit"]') as HTMLButtonElement).click();
+    expect(conserverArticles).toHaveBeenCalledWith(3, [2]);
+    expect(creerListe).toHaveBeenCalledWith({
+      nom: 'Courses semaine prochaine',
+      ticketSourceId: 3,
+      lignes: [
+        { produitId: 13, nom: 'Lait', quantite: 1 },
+        { produitId: null, besoinPersonnelId: 51, nom: 'BN CHOC X2', quantite: 1 },
+      ],
+    });
+  });
+
+  it('crée une liste depuis un ticket dont aucun article n’est reconnu', async () => {
+    getContenuTicket.mockReturnValue(of({ produits: [], inconnus: [{ rang: 1, libelle: 'NUTELLA 750G' }] }));
+    conserverArticles.mockReturnValue(of([{ rang: 1, besoinId: 7, libelle: 'NUTELLA 750G' }]));
+    creerListe.mockReturnValue(of({ id: 9 }));
+    const fixture = TestBed.createComponent(CreerListeDialogComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const creer = (fixture.nativeElement as HTMLElement).querySelector('button[type="submit"]') as HTMLButtonElement;
+
+    expect(creer.disabled).toBe(false);
+    creer.click();
+    expect(creerListe).toHaveBeenCalledWith(expect.objectContaining({
+      lignes: [{ produitId: null, besoinPersonnelId: 7, nom: 'NUTELLA 750G', quantite: 1 }],
+    }));
   });
 });

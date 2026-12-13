@@ -44,7 +44,7 @@ describe('ListeDetailPageComponent', () => {
 
     cases(element)[1].click(); // Coca-Cola Zero
     fixture.detectChanges();
-    expect(cocher).toHaveBeenCalledWith(1, 11, true);
+    expect(cocher).toHaveBeenCalledWith(1, 'produit-11', true);
     expect(element.querySelector('.progression')?.textContent).toContain('3 / 5');
   });
 
