@@ -1,0 +1,38 @@
+.alerte {
+  --mat-card-outlined-container-color: var(--alerte-fond);
+  --mat-card-subtitle-text-color: var(--encre-douce);
+  border-color: var(--alerte);
+}
+.alerte__icone {
+  display: grid;
+  place-items: center;
+  padding: var(--e2);
+  border-radius: var(--rayon-pilule);
+  background: var(--beurre);
+  color: var(--alerte);
+  box-sizing: border-box;
+}
+mat-card-title { font: 600 1.25rem var(--police-titre); }
+.ticket { font-family: var(--police-ticket); }
+
+.valeurs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3) var(--e5); margin: var(--e4) 0 var(--e3); }
+.valeur { display: grid; gap: var(--e1); }
+.valeur dt { color: var(--encre-douce); font-size: 0.8125rem; font-weight: 600; }
+.valeur dd { margin: 0; font: 400 1.75rem/1 var(--police-ticket); }
+.valeur--lue dd { color: var(--erreur); }
+.valeur--corrigee dd {
+  padding: var(--e1) var(--e3);
+  border: var(--epaisseur) solid var(--trait);
+  border-radius: var(--rayon-s);
+  background: var(--blanc);
+  color: var(--panier);
+}
+.fleche { color: var(--alerte); }
+.explication { color: var(--encre-douce); font-size: 0.875rem; }
+
+mat-card-actions { gap: var(--e3); padding: var(--e2) var(--e4) var(--e4); }
+mat-card-actions mat-spinner { --mat-progress-spinner-active-indicator-color: currentColor; margin-right: var(--e2); }
+
+@media (max-width: 600px) {
+  mat-card-actions button { flex: 1; }
+}

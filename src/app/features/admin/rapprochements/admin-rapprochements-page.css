@@ -1,0 +1,51 @@
+.page { min-height: 100vh; }
+.contenu { display: grid; gap: var(--e4); padding-block: var(--e7) var(--e8); }
+.sur-titre { color: var(--panier); font: 600 0.75rem var(--police-texte); letter-spacing: 0.1em; }
+h1 { font-size: clamp(2rem, 6vw, 3.25rem); }
+.intro { max-width: 70ch; color: var(--encre-douce); }
+
+.annonce { display: flex; align-items: center; gap: var(--e2); padding: var(--e3) var(--e4); border-radius: var(--rayon-m); background: var(--menthe-claire); font-weight: 600; }
+.annonce mat-icon { flex: none; color: var(--panier); }
+.etat { display: grid; justify-items: center; gap: var(--e3); padding: var(--e7) 0; color: var(--encre-douce); }
+
+.onglets { margin-top: var(--e3); }
+.compte { margin-left: var(--e2); padding: 0 var(--e2); border-radius: var(--rayon-pilule); background: var(--papier-fonce); font-size: 0.8125rem; }
+.vide { padding: var(--e6) 0; color: var(--encre-douce); text-align: center; }
+
+.liste { display: grid; gap: var(--e4); margin: 0; padding: var(--e5) 0 var(--e2); list-style: none; }
+.liste--grille { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); align-items: start; }
+
+.etiquette { color: var(--encre-douce); font: 600 0.75rem var(--police-texte); letter-spacing: 0.02em; }
+.ocr { font: 400 1.125rem var(--police-ticket); }
+.produit { font: 600 1.125rem var(--police-titre); }
+
+/* Proposition à valider */
+.proposition { display: grid; gap: var(--e4); padding: var(--e4) var(--e5); }
+.correspondance { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--e4); }
+.cote { display: grid; gap: var(--e1); min-width: 0; padding: var(--e3) var(--e4); border-radius: var(--rayon-m); background: var(--papier); }
+.fleche { color: var(--panier); }
+.pied { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3); }
+.score strong { font: 600 1.125rem var(--police-ticket); }
+.actions { display: flex; gap: var(--e3); margin-left: auto; }
+.actions mat-spinner, .creation mat-spinner { --mat-progress-spinner-active-indicator-color: currentColor; margin-right: var(--e2); }
+
+/* Produit inconnu */
+.inconnu { --mat-card-subtitle-text-color: var(--encre-douce); }
+.inconnu .ocr { padding-bottom: var(--e1); }
+.actions-inconnu { display: grid; gap: var(--e2); padding: var(--e2) var(--e4) var(--e4); }
+.actions-inconnu button { justify-content: flex-start; }
+.panneau { padding-top: var(--e4); border-top: 1px dashed var(--trait-doux); }
+.panneau mat-form-field { width: 100%; }
+.marque { color: var(--encre-douce); }
+.creation { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); }
+.pleine-largeur { grid-column: 1 / -1; }
+
+@media (max-width: 720px) {
+  .contenu { padding-block: var(--e5) var(--e7); }
+  .proposition { padding: var(--e4); }
+  .correspondance { grid-template-columns: 1fr; gap: var(--e2); }
+  .fleche { justify-self: center; transform: rotate(90deg); }
+  .actions { width: 100%; margin-left: 0; }
+  .actions button { flex: 1; }
+  .creation { grid-template-columns: 1fr; }
+}
