@@ -114,9 +114,11 @@
         } @else {
           <ul class="liste" aria-label="Lignes de ma liste">
             @for (ligne of lignes(); track ligne.id) {
-              <li class="ligne" [attr.data-type]="ligne.type">
+              <li class="ligne" [attr.data-type]="ligne.type" [class.ligne--cochee]="ligne.coche">
+                <input class="ligne__case" type="checkbox" [id]="'coche-' + ligne.id" [checked]="ligne.coche"
+                  (change)="cocher(ligne, $any($event.target).checked)" />
                 <div class="ligne__texte">
-                  <span class="ligne__libelle">{{ ligne.libelle }}</span>
+                  <label class="ligne__libelle" [for]="'coche-' + ligne.id">{{ ligne.libelle }}</label>
                   <span class="ligne__details">
                     <span class="type" [class.type--personnel]="ligne.type === 'BESOIN_PERSONNALISE'">{{ libelleType(ligne) }}</span>
                     @if (ligne.marque) { <span>{{ ligne.marque }}</span> }

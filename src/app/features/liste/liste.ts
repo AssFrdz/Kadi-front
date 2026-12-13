@@ -171,6 +171,19 @@ export class Liste {
     });
   }
 
+  /** Coche tout de suite, puis enregistre ; en cas d'échec, la case revient à son état. */
+  cocher(ligne: LigneListe, coche: boolean): void {
+    const appliquer = (valeur: boolean) =>
+      this.lignes.update((lignes) => lignes.map((l) => (l.id === ligne.id ? { ...l, coche: valeur } : l)));
+    appliquer(coche);
+    this.api.cocher(ligne.id, coche).subscribe({
+      error: () => {
+        appliquer(!coche);
+        this.erreurAction.set(`Je n’ai pas pu enregistrer « ${ligne.libelle} ». Réessaie.`);
+      },
+    });
+  }
+
   supprimer(ligne: LigneListe): void {
     if (this.envoi()) {
       return;
