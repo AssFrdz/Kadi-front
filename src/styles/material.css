@@ -1,0 +1,79 @@
+/*
+ * Angular Material aux couleurs de Kadi.
+ * Le thème préconstruit fournit la structure des variables --mat-sys-* ; on les rebranche ici sur les tokens,
+ * sans Sass, pour que les composants Material parlent la même langue que les briques maison.
+ */
+@import '@angular/material/prebuilt-themes/azure-blue.css';
+
+html {
+  --mat-sys-primary: var(--panier);
+  --mat-sys-on-primary: var(--blanc);
+  --mat-sys-primary-container: var(--menthe-claire);
+  --mat-sys-on-primary-container: var(--foret);
+  --mat-sys-secondary: var(--encre-douce);
+  --mat-sys-secondary-container: var(--menthe);
+  --mat-sys-on-secondary-container: var(--foret);
+  --mat-sys-error: var(--erreur);
+  --mat-sys-error-container: var(--tomate-claire);
+  --mat-sys-background: var(--fond);
+  --mat-sys-on-background: var(--encre);
+  --mat-sys-surface: var(--surface);
+  --mat-sys-surface-container: var(--papier);
+  --mat-sys-surface-container-low: var(--blanc);
+  --mat-sys-surface-container-high: var(--papier-fonce);
+  --mat-sys-surface-container-highest: var(--papier-fonce);
+  --mat-sys-on-surface: var(--encre);
+  --mat-sys-on-surface-variant: var(--encre-douce);
+  --mat-sys-outline: var(--trait);
+  --mat-sys-outline-variant: var(--trait-doux);
+
+  --mat-sys-body-large-font: var(--police-texte);
+  --mat-sys-body-medium-font: var(--police-texte);
+  --mat-sys-body-small-font: var(--police-texte);
+  --mat-sys-label-large-font: var(--police-titre);
+  --mat-sys-label-medium-font: var(--police-texte);
+  --mat-sys-label-small-font: var(--police-texte);
+  --mat-sys-title-large-font: var(--police-titre);
+  --mat-sys-title-medium-font: var(--police-titre);
+  --mat-sys-title-small-font: var(--police-titre);
+
+  --mat-sys-corner-full: var(--rayon-pilule);
+  --mat-sys-corner-large: var(--rayon-l);
+  --mat-sys-corner-medium: var(--rayon-m);
+  --mat-sys-corner-small: var(--rayon-s);
+
+  /* Boutons « autocollant » comme .bouton */
+  --mat-button-filled-container-height: 48px;
+  --mat-button-outlined-container-height: 48px;
+  --mat-button-protected-container-height: 48px;
+  --mat-button-outlined-outline-color: var(--trait);
+  --mat-button-filled-label-text-weight: 600;
+  --mat-button-outlined-label-text-weight: 600;
+  --mat-button-text-label-text-weight: 600;
+
+  --mat-card-outlined-outline-color: var(--trait);
+  --mat-card-outlined-outline-width: var(--epaisseur);
+  --mat-card-outlined-container-shape: var(--rayon-l);
+
+  --mat-tab-active-indicator-color: var(--panier);
+  --mat-tab-active-indicator-height: 3px;
+  --mat-tab-label-text-weight: 600;
+
+  --mat-table-row-item-outline-color: var(--trait-doux);
+  --mat-table-header-headline-color: var(--encre-douce);
+  --mat-table-background-color: transparent;
+}
+
+.mat-mdc-unelevated-button:not(:disabled),
+.mat-mdc-outlined-button:not(:disabled) {
+  border: var(--epaisseur) solid var(--trait);
+  box-shadow: var(--relief);
+  transition: transform var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe);
+}
+.mat-mdc-unelevated-button:not(:disabled):active,
+.mat-mdc-outlined-button:not(:disabled):active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--trait);
+}
+.mat-mdc-outlined-button:not(:disabled) { background: var(--blanc); }
+.mat-mdc-card-outlined { box-shadow: var(--relief-m); }
