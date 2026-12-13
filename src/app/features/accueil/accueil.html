@@ -1,37 +1,134 @@
-<div class="page conteneur">
-  <header class="entete">
-    <a routerLink="/" aria-label="Kadi, accueil"><img class="logo" src="logo-kadi.png" width="770" height="560" alt="Kadi" /></a>
-    <nav aria-label="Principal">
-      <a class="lien" routerLink="/liste">Ma liste</a>
-      <a class="lien" routerLink="/catalogue">Catalogue</a>
-      <a class="lien" routerLink="/prix">Le juste prix</a>
-      <a class="lien" routerLink="/charte">La charte</a>
-    </nav>
-  </header>
-
-  <main class="scene">
-    <div class="propos">
-      <p class="pastille pastille--beurre">En cours de fabrication</p>
-      <h1>Les bons comptes font les <span class="feutre">bonnes courses</span>.</h1>
-      <p class="intro">
-        Le catalogue, la liste et le comparateur arrivent un par un. Pour l’instant, on pose les bases : couleurs,
-        lettres et petits détails.
-      </p>
-      <a class="bouton" routerLink="/charte">Voir la charte</a>
-    </div>
-
-    <div class="composition" aria-hidden="true">
-      <div class="tache"><img class="panier" src="favicon.svg" alt="" /></div>
-      <div class="ticket-ombre">
-        <div class="ticket">
-          <p class="ticket__titre">KADI</p>
-          <p class="ticket__ligne"><span>Catalogue</span><span>en route</span></p>
-          <p class="ticket__ligne"><span>Ma liste</span><span>prête</span></p>
-          <p class="ticket__ligne"><span>Comparateur</span><span>à venir</span></p>
-          <p class="ticket__merci">Merci de votre patience</p>
-        </div>
+<div class="page">
+  <main class="conteneur contenu">
+    <section class="bienvenue" aria-labelledby="titre-accueil">
+      <div>
+        <p class="sur-titre">LES BONS COMPTES FONT LES BONNES COURSES</p>
+        <h1 id="titre-accueil">Bonjour{{ utilisateur.prenom() ? ' ' + utilisateur.prenom() : '' }}&nbsp;!</h1>
+        <p class="intro">Prépare tes prochaines courses à partir de ce que tu achètes vraiment.</p>
       </div>
-      <p class="macaron">bientôt&nbsp;!</p>
+
+      <div class="actions-rapides" role="group" aria-label="Actions rapides">
+        <button mat-flat-button type="button" (click)="nouvelleListe()">
+          <mat-icon svgIcon="ajouter" aria-hidden="true" />Nouvelle liste
+        </button>
+        <a mat-stroked-button routerLink="/historique/import">
+          <mat-icon svgIcon="televerser" aria-hidden="true" />Importer un ticket
+        </a>
+      </div>
+    </section>
+
+    <div class="tableau">
+      <!-- Listes actives -->
+      <section class="bloc" aria-labelledby="titre-listes">
+        <header class="bloc__entete">
+          <h2 id="titre-listes">Listes actives</h2>
+          <a routerLink="/shopping-lists">Toutes mes listes</a>
+        </header>
+        @let actives = listes();
+        @if (actives === undefined) {
+          <p class="bloc__etat" role="status">Chargement…</p>
+        } @else if (actives === null) {
+          <p class="bloc__etat" role="alert">Tes listes sont indisponibles pour le moment.</p>
+        } @else if (actives.length === 0) {
+          <p class="bloc__etat">Aucune liste en cours.</p>
+        } @else {
+          <ul class="elements">
+            @for (liste of actives; track liste.id) {
+              <li class="element">
+                <a class="element__titre" [routerLink]="['/shopping-lists', liste.id]">{{ liste.nom }}</a>
+                <span class="element__meta">Créée le {{ liste.dateCreation | dateCourte }}</span>
+                <div class="progression">
+                  <mat-progress-bar mode="determinate" [value]="progression(liste)" [attr.aria-label]="'Progression de ' + liste.nom" />
+                  <span class="mono">{{ coches(liste) }}/{{ liste.lignes.length }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <!-- Derniers achats -->
+      <section class="bloc" aria-labelledby="titre-achats">
+        <header class="bloc__entete">
+          <h2 id="titre-achats">Derniers achats</h2>
+          <a routerLink="/historique">Tout l’historique</a>
+        </header>
+        @let tickets = achats();
+        @if (tickets === undefined) {
+          <p class="bloc__etat" role="status">Chargement…</p>
+        } @else if (tickets === null) {
+          <p class="bloc__etat" role="alert">Ton historique est indisponible pour le moment.</p>
+        } @else if (tickets.length === 0) {
+          <p class="bloc__etat">Aucun achat pour l’instant. <a routerLink="/historique/import">Importe ton premier ticket</a>.</p>
+        } @else {
+          <ul class="elements">
+            @for (t of tickets; track t.id) {
+              <li class="element element--ligne">
+                <div>
+                  <a class="element__titre" [routerLink]="['/historique', t.id]">{{ t.enseigne ?? 'Magasin non lu' }}</a>
+                  <span class="element__meta">{{ t.acheteLe | dateCourte }} · {{ t.nombreArticles }} article{{ t.nombreArticles > 1 ? 's' : '' }}</span>
+                </div>
+                <span class="mono montant">{{ t.total | euros }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <!-- Produits les plus achetés -->
+      <section class="bloc" aria-labelledby="titre-frequents">
+        <header class="bloc__entete">
+          <h2 id="titre-frequents">Produits les plus achetés</h2>
+        </header>
+        @let produits = frequents();
+        @if (produits === undefined) {
+          <p class="bloc__etat" role="status">Chargement…</p>
+        } @else if (produits === null) {
+          <p class="bloc__etat" role="alert">Indisponible pour le moment.</p>
+        } @else if (produits.length === 0) {
+          <p class="bloc__etat">Importe des tickets pour voir ce que tu achètes le plus.</p>
+        } @else {
+          <ol class="elements classement">
+            @for (p of produits; track p.produitId) {
+              <li class="element element--ligne">
+                <span>{{ p.nom }}</span>
+                <span class="element__meta">{{ p.nombreAchats }} achat{{ p.nombreAchats > 1 ? 's' : '' }}</span>
+              </li>
+            }
+          </ol>
+        }
+      </section>
+
+      <!-- Prix récemment mis à jour -->
+      <section class="bloc" aria-labelledby="titre-prix">
+        <header class="bloc__entete">
+          <h2 id="titre-prix">Prix récemment mis à jour</h2>
+          <a routerLink="/prix/recents">Tous les prix récents</a>
+        </header>
+        @let recents = prix();
+        @if (recents === undefined) {
+          <p class="bloc__etat" role="status">Chargement…</p>
+        } @else if (recents === null) {
+          <p class="bloc__etat" role="alert">Les prix sont indisponibles pour le moment.</p>
+        } @else if (recents.length === 0) {
+          <p class="bloc__etat">Aucun prix mis à jour récemment.</p>
+        } @else {
+          <ul class="elements">
+            @for (p of recents; track p.produitId + p.magasin) {
+              <li class="element element--ligne">
+                <div>
+                  <span class="element__titre">{{ p.produit }}</span>
+                  <span class="element__meta">{{ p.magasin }}</span>
+                </div>
+                <div class="prix">
+                  <span class="mono montant">{{ p.prix | euros }}{{ unites[p.unite] }}</span>
+                  <kadi-variation-prix [prix]="p" />
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
     </div>
   </main>
 </div>
