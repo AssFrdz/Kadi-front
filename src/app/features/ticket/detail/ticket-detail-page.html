@@ -1,0 +1,178 @@
+<div class="page">
+
+  <main class="conteneur contenu">
+    <a class="retour" routerLink="/historique"><mat-icon svgIcon="retour" aria-hidden="true" />Historique des achats</a>
+
+    @if (chargement()) {
+      <div class="etat-page" role="status">
+        <mat-spinner diameter="48" aria-hidden="true" />
+        <p>Chargement du ticket…</p>
+      </div>
+    } @else if (erreur()) {
+      <mat-card appearance="outlined" class="etat-page">
+        <mat-icon class="etat-page__icone" svgIcon="erreur" aria-hidden="true" />
+        <h1>Ticket indisponible</h1>
+        <p role="alert">{{ erreur() }}</p>
+        <a mat-flat-button routerLink="/historique">Revenir à l’historique</a>
+      </mat-card>
+    } @else if (ticket(); as t) {
+      <div class="titre-page">
+        <div>
+          <p class="sur-titre">TON ACHAT DU {{ (t.acheteLe | dateCourte).toUpperCase() }}</p>
+          <h1>Ton ticket, <span class="feutre">ligne à ligne</span></h1>
+        </div>
+        <button mat-flat-button type="button" class="action-principale" (click)="creerListe(t)" [disabled]="!aDesArticles()">
+          <mat-icon svgIcon="liste" aria-hidden="true" />
+          Créer une liste à partir de ce ticket
+        </button>
+      </div>
+      @if (!aDesProduits() && aDesArticles()) {
+        <p class="note">Aucun article n’est encore rattaché au catalogue. Tu peux quand même en faire une liste : les articles seront gardés comme produits personnalisés.</p>
+      }
+
+      <!-- Résumé -->
+      <h2 class="visuellement-cache">Résumé</h2>
+      <mat-card appearance="outlined" class="resume">
+        <div class="resume__entete">
+          <mat-icon class="resume__icone" svgIcon="ticket" aria-hidden="true" />
+          <div>
+            <h2 class="resume__magasin">{{ t.nomMagasinLu ?? 'Magasin non lu' }}</h2>
+            <p class="resume__date">{{ t.acheteLe | dateAchat }}</p>
+          </div>
+          @if (t.coherent) {
+            <span class="statut statut--ok"><mat-icon svgIcon="coherent" aria-hidden="true" />Ticket cohérent</span>
+          } @else {
+            <span class="statut statut--alerte"><mat-icon svgIcon="attention" aria-hidden="true" />Correction nécessaire</span>
+          }
+        </div>
+        <dl class="resume__chiffres">
+          <div><dt>N° de ticket</dt><dd class="mono">{{ t.numeroTicket ?? '—' }}</dd></div>
+          <div><dt>Total imprimé</dt><dd class="mono">{{ t.totalImprime | euros }}</dd></div>
+          <div [class.ecart]="!t.coherent">
+            <dt>Total calculé</dt>
+            <dd class="mono">{{ t.totalCalcule | euros }}</dd>
+            @if (!t.coherent && ecart() !== null) {
+              <span class="ecart__valeur">écart {{ ecart()! > 0 ? '+' : '' }}{{ ecart() | euros }}</span>
+            }
+          </div>
+        </dl>
+        <p class="resume__bilan">
+          <span>{{ bilan().reconnues }} reconnu(s)</span> ·
+          <span>{{ bilan().aValider }} à valider</span> ·
+          <span>{{ bilan().inconnues }} inconnu(s)</span>
+        </p>
+      </mat-card>
+
+      <!-- Corrections OCR -->
+      @if (correction(); as c) {
+        <h2 class="visuellement-cache">Corrections OCR</h2>
+        <kadi-correction-ocr-card
+          [correction]="c"
+          [libelleLigne]="ligneCorrigee()?.libelle ?? null"
+          [enCours]="correctionEnCours()"
+          (accepter)="accepterCorrection($event)"
+          (refuser)="refuserCorrection($event)"
+        />
+      } @else if (correctionRefusee() && !t.coherent) {
+        <p class="note">
+          <mat-icon svgIcon="attention" aria-hidden="true" />
+          Correction refusée : le total reste incohérent. Tu pourras corriger la ligne à la main.
+        </p>
+      }
+
+      <!-- Articles -->
+      <section class="articles" aria-labelledby="titre-articles">
+        <h2 id="titre-articles">Articles <span class="compte">{{ t.lignes.length }}</span></h2>
+
+        <div class="table-cadre">
+          <table mat-table [dataSource]="t.lignes" class="table-articles">
+            <caption class="visuellement-cache">Articles lus sur le ticket et produits reconnus</caption>
+
+            <ng-container matColumnDef="libelle">
+              <th mat-header-cell *matHeaderCellDef scope="col">Libellé ticket</th>
+              <td mat-cell *matCellDef="let ligne" class="cellule-libelle" data-label="Libellé ticket">
+                <span class="mono">{{ ligne.libelle }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="produit">
+              <th mat-header-cell *matHeaderCellDef scope="col">Produit reconnu</th>
+              <td mat-cell *matCellDef="let ligne" data-label="Produit reconnu">
+                @if (ligne.produitLibelle) {
+                  {{ ligne.produitLibelle }}
+                } @else {
+                  <span class="absent">Aucun produit trouvé</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="prix">
+              <th mat-header-cell *matHeaderCellDef scope="col" class="num">Prix</th>
+              <td mat-cell *matCellDef="let ligne" class="num" data-label="Prix">
+                @if (enAttenteDeCorrection(ligne)) {
+                  <span class="mono prix-suspect" title="Valeur lue, à corriger">{{ ligne.montantLu }}</span>
+                } @else {
+                  <span class="mono">{{ ligne.montant | euros }}</span>
+                }
+                @if (ligne.quantite !== 1 && ligne.prixUnitaire !== null) {
+                  <span class="detail-prix mono">{{ ligne.quantite }} × {{ ligne.prixUnitaire | euros }}</span>
+                }
+                @if (ligne.remise > 0) {
+                  <span class="detail-prix mono">remise −{{ ligne.remise | euros }}</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="score">
+              <th mat-header-cell *matHeaderCellDef scope="col" class="num">Score</th>
+              <td mat-cell *matCellDef="let ligne" class="num" data-label="Score">
+                <span class="score">
+                  <span class="score__jauge" aria-hidden="true"><span [style.width.%]="ligne.score * 100"></span></span>
+                  <span class="mono">{{ ligne.score | score }}</span>
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="etat">
+              <th mat-header-cell *matHeaderCellDef scope="col">État</th>
+              <td mat-cell *matCellDef="let ligne" data-label="État"><kadi-etat-badge [etat]="ligne.etat" /></td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="colonnes"></tr>
+            <tr mat-row *matRowDef="let ligne; columns: colonnes" [class.ligne-suspecte]="estSuspecte(ligne)"></tr>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- Rapprochements -->
+      <section class="rapprochements" aria-labelledby="titre-rapprochements">
+        <h2 id="titre-rapprochements">Rapprochements avec le catalogue</h2>
+        <ul class="bilan">
+          <li><kadi-etat-badge etat="RAPPROCHEE_AUTO" /> <span class="mono">{{ bilan().reconnues }}</span> article(s) reconnu(s) ou validé(s)</li>
+          <li><kadi-etat-badge etat="A_VALIDER" /> <span class="mono">{{ bilan().aValider }}</span> en attente de validation par un administrateur</li>
+          <li><kadi-etat-badge etat="INCONNUE" /> <span class="mono">{{ bilan().inconnues }}</span> sans produit correspondant</li>
+        </ul>
+        <p class="aide">
+          Seuls les articles rattachés à un produit peuvent être repris dans une liste. Une fois validés, ils
+          enrichissent le catalogue et, si tu l’as accepté, les prix fiables.
+        </p>
+      </section>
+
+      <!-- Lignes non reconnues -->
+      @if (t.lignesNonReconnues.length) {
+        <section class="non-reconnues" aria-labelledby="titre-non-reconnues">
+          <h2 id="titre-non-reconnues">Lignes non reconnues <span class="compte">{{ t.lignesNonReconnues.length }}</span></h2>
+          <p class="aide">Kadi n’a pas su interpréter ces lignes : elles ne comptent pas dans le total calculé.</p>
+          <ul>
+            @for (texte of t.lignesNonReconnues; track $index) {
+              <li class="mono">{{ texte }}</li>
+            }
+          </ul>
+        </section>
+      }
+    }
+
+    <p class="visuellement-cache" aria-live="polite">{{ annonce() }}</p>
+  </main>
+</div>

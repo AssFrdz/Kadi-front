@@ -1,0 +1,44 @@
+.page { min-height: 100vh; }
+.contenu { display: grid; gap: var(--e5); max-width: 760px; padding-block: var(--e6) var(--e8); }
+.mono { font-family: var(--police-ticket); }
+.retour { display: inline-flex; align-items: center; gap: var(--e2); justify-self: start; font-weight: 600; text-underline-offset: 4px; }
+.retour mat-icon { width: 20px; height: 20px; }
+.etat { display: grid; justify-items: center; gap: var(--e3); padding: var(--e7) 0; color: var(--encre-douce); text-align: center; }
+
+.titre { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--e4); }
+h1 { font-size: clamp(2rem, 6vw, 3rem); }
+.meta { margin-top: var(--e2); color: var(--encre-douce); }
+.meta a { color: var(--panier); font-weight: 600; text-underline-offset: 4px; }
+.actions { display: flex; gap: var(--e2); }
+.supprimer:not(:disabled) { color: var(--erreur); }
+
+.bandeau { display: flex; align-items: center; gap: var(--e2); padding: var(--e3) var(--e4); border-radius: var(--rayon-m); font-weight: 600; }
+.bandeau mat-icon { flex: none; }
+.bandeau--archivee { background: var(--papier-fonce); color: var(--encre-douce); }
+.bandeau--terminee { background: var(--menthe-claire); color: var(--panier); }
+
+.carte-liste { padding: var(--e5); }
+.progression { display: grid; gap: var(--e2); margin-bottom: var(--e3); }
+.progression strong { font-size: 1.25rem; }
+.progression mat-progress-bar { --mat-progress-bar-track-height: 10px; --mat-progress-bar-active-indicator-height: 10px; border-radius: var(--rayon-pilule); }
+
+.checklist { padding: 0; }
+.ligne { height: auto !important; padding: var(--e1) 0 !important; border-bottom: 1px solid var(--trait-doux); }
+.ligne:last-child { border-bottom: 0; }
+.ligne mat-checkbox { width: 100%; }
+.nom { font-size: 1.0625rem; transition: color var(--duree); }
+.quantite { margin-left: var(--e2); padding: 0 var(--e2); border-radius: var(--rayon-pilule); background: var(--papier); font-size: 0.875rem; }
+.ligne--cochee .nom { color: var(--encre-douce); text-decoration: line-through; text-decoration-thickness: 2px; }
+
+@media (max-width: 600px) {
+  .contenu { padding-block: var(--e4) var(--e7); }
+  .actions { width: 100%; }
+  .actions button { flex: 1; }
+  .carte-liste { padding: var(--e4); }
+}
+
+/* Besoin personnalisé (F1) : identifiable, sans se faire passer pour un produit du catalogue. */
+.pastille-perso {
+  margin-left: var(--e2); padding: 0 var(--e2); border: 1px dashed var(--trait); border-radius: var(--rayon-pilule);
+  color: var(--encre-douce); font-size: 0.75rem; font-weight: 600;
+}

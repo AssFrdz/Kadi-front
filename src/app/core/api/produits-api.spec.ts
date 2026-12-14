@@ -12,7 +12,7 @@ describe('ProduitsApi', () => {
     let resultat: unknown;
 
     api.rechercher('lait écrémé 1l').subscribe((produits) => (resultat = produits));
-    const requete = http.expectOne((req) => req.url === 'http://127.0.0.1:8080/api/v1/produits'
+    const requete = http.expectOne((req) => req.url === '/api/v1/produits'
       && req.params.get('recherche') === 'lait écrémé 1l' && !req.params.has('portee'));
     expect(requete.request.method).toBe('GET');
     expect(requete.request.withCredentials).toBe(false);

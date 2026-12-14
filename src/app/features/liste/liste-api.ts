@@ -16,6 +16,8 @@ export interface LigneListe {
   formatSouhaite: string | null;
   statutBesoin: 'EN_ATTENTE' | 'VALIDE' | 'REFUSE' | null;
   unitesAutorisees: UniteQuantite[];
+  /** Produit acheté (case cochée). */
+  coche: boolean;
 }
 
 export interface Liste {
@@ -54,6 +56,10 @@ export class ListeApi {
 
   modifierQuantite(ligneId: string, quantite: number): Observable<Liste> {
     return this.http.patch<Liste>(`${BASE_API}/liste/lignes/${encodeURIComponent(ligneId)}`, { quantite });
+  }
+
+  cocher(ligneId: string, coche: boolean): Observable<Liste> {
+    return this.http.patch<Liste>(`${BASE_API}/liste/lignes/${encodeURIComponent(ligneId)}/coche`, { coche });
   }
 
   supprimer(ligneId: string): Observable<void> {

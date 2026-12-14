@@ -1,0 +1,77 @@
+.page { min-height: 100vh; }
+.contenu { display: grid; gap: var(--e4); max-width: 760px; padding-block: var(--e7) var(--e8); }
+.retour { display: inline-flex; align-items: center; gap: var(--e2); justify-self: start; font-weight: 600; text-underline-offset: 4px; }
+.retour mat-icon { width: 20px; height: 20px; }
+.sur-titre { color: var(--panier); font: 600 0.75rem var(--police-texte); letter-spacing: 0.1em; }
+h1 { font-size: clamp(2rem, 6vw, 3.25rem); }
+.intro { max-width: 62ch; color: var(--encre-douce); }
+
+.carte-import { margin-top: var(--e4); padding: var(--e3); }
+mat-card-content { display: grid; gap: var(--e4); }
+
+.depot {
+  display: grid;
+  justify-items: center;
+  gap: var(--e2);
+  padding: var(--e6) var(--e4);
+  border: var(--epaisseur) dashed var(--trait);
+  border-radius: var(--rayon-m);
+  background: var(--papier);
+  text-align: center;
+  transition: background var(--duree), border-color var(--duree);
+}
+.depot--survol { border-style: solid; background: var(--menthe-claire); }
+.depot--erreur { border-color: var(--erreur); background: var(--tomate-claire); }
+.depot__icone { width: 48px; height: 48px; color: var(--panier); }
+.depot__titre { font: 600 1.25rem var(--police-titre); }
+.depot__aide, .depot__formats { color: var(--encre-douce); font-size: 0.875rem; }
+.depot__formats { margin-top: var(--e2); }
+
+.fichier {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  width: 100%;
+  max-width: 480px;
+  padding: var(--e3) var(--e2) var(--e3) var(--e4);
+  border: var(--epaisseur) solid var(--trait);
+  border-radius: var(--rayon-m);
+  background: var(--blanc);
+  text-align: left;
+}
+.fichier__icone { flex: none; color: var(--panier); }
+.fichier__infos { display: grid; flex: 1; min-width: 0; }
+.fichier__nom { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.fichier__taille { color: var(--encre-douce); font: 0.8125rem var(--police-ticket); }
+
+.champ__erreur:empty { display: none; }
+.champ__erreur, .alerte-import { display: flex; align-items: flex-start; gap: var(--e2); }
+.champ__erreur mat-icon, .alerte-import mat-icon { flex: none; width: 20px; height: 20px; }
+.alerte-import {
+  padding: var(--e3) var(--e4);
+  border: var(--epaisseur) solid var(--erreur);
+  border-radius: var(--rayon-m);
+  background: var(--tomate-claire);
+  color: var(--erreur);
+  font-weight: 600;
+}
+
+.consentements { display: grid; gap: var(--e1); margin: 0; padding: 0; border: 0; }
+.consentements legend { margin-bottom: var(--e2); padding: 0; font-weight: 700; }
+.consentements mat-checkbox { margin-left: calc(-1 * var(--e2)); }
+
+mat-card-actions { padding: 0 var(--e4) var(--e3); }
+.bouton-importer { min-width: 180px; }
+.bouton-importer mat-spinner {
+  --mat-progress-spinner-active-indicator-color: currentColor;
+  display: inline-block;
+  margin-right: var(--e2);
+  vertical-align: middle;
+}
+
+@media (max-width: 600px) {
+  .contenu { padding-block: var(--e5) var(--e7); }
+  .carte-import { padding: 0; }
+  .depot { padding: var(--e5) var(--e3); }
+  .bouton-importer { width: 100%; }
+}

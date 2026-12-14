@@ -1,0 +1,83 @@
+<div class="page">
+  <main class="conteneur contenu">
+    <a class="retour" routerLink="/historique"><mat-icon svgIcon="retour" aria-hidden="true" />Historique des achats</a>
+    <p class="sur-titre">AJOUTER UN ACHAT À TON HISTORIQUE</p>
+    <h1>Importer un <span class="feutre">ticket</span></h1>
+    <p class="intro">
+      Dépose la photo de ton ticket de caisse ou son texte : Kadi lit les articles, vérifie le total
+      et les retrouve dans le catalogue. L’achat rejoint ton historique, d’où tu pourras en refaire une liste.
+    </p>
+
+    <mat-card appearance="outlined" class="carte-import">
+      <mat-card-content>
+        <div
+          class="depot"
+          [class.depot--survol]="survol()"
+          [class.depot--erreur]="erreurFichier()"
+          (dragover)="survoler($event, true)"
+          (dragleave)="survoler($event, false)"
+          (drop)="deposer($event)"
+        >
+          @if (fichier(); as choisi) {
+            <div class="fichier">
+              <mat-icon class="fichier__icone" [svgIcon]="estImage(choisi) ? 'photo' : 'texte'" aria-hidden="true" />
+              <div class="fichier__infos">
+                <span class="fichier__nom">{{ choisi.name }}</span>
+                <span class="fichier__taille">{{ estImage(choisi) ? 'Photo' : 'Texte' }} · {{ taille(choisi) }}</span>
+              </div>
+              <button mat-icon-button type="button" (click)="retirer()" [disabled]="chargement()"
+                [attr.aria-label]="'Retirer ' + choisi.name">
+                <mat-icon svgIcon="fermer" />
+              </button>
+            </div>
+          } @else {
+            <mat-icon class="depot__icone" svgIcon="televerser" aria-hidden="true" />
+            <p class="depot__titre">Glisse ton ticket ici</p>
+            <p class="depot__aide">ou</p>
+          }
+
+          <input #champ id="fichier-ticket" class="visuellement-cache" type="file" [accept]="accept"
+            aria-describedby="formats-ticket erreur-fichier" (change)="choisir(champ)" [disabled]="chargement()" />
+          <button mat-stroked-button type="button" (click)="champ.click()" [disabled]="chargement()">
+            {{ fichier() ? 'Choisir un autre fichier' : 'Choisir un fichier' }}
+          </button>
+          <p id="formats-ticket" class="depot__formats">Photo PNG ou JPEG (10 Mo max.) ou fichier texte (.txt)</p>
+        </div>
+
+        <p id="erreur-fichier" class="champ__erreur" role="alert">
+          @if (erreurFichier()) {
+            <mat-icon svgIcon="erreur" aria-hidden="true" />{{ erreurFichier() }}
+          }
+        </p>
+
+        <fieldset class="consentements">
+          <legend>Partage de tes données (facultatif)</legend>
+          <mat-checkbox [checked]="reutiliserPrix()" (change)="reutiliserPrix.set($event.checked)" [disabled]="chargement()">
+            J’accepte que les données de mon ticket soient réutilisées pour les prix fiables
+          </mat-checkbox>
+          <mat-checkbox [checked]="reutiliserCatalogue()" (change)="reutiliserCatalogue.set($event.checked)" [disabled]="chargement()">
+            J’accepte que les données de mon ticket soient réutilisées dans le catalogue
+          </mat-checkbox>
+        </fieldset>
+
+        @if (erreurImport()) {
+          <p class="alerte-import" role="alert"><mat-icon svgIcon="erreur" aria-hidden="true" />{{ erreurImport() }}</p>
+        }
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-flat-button type="button" class="bouton-importer" (click)="importer()"
+          [disabled]="!fichier() || chargement()" [attr.aria-busy]="chargement()">
+          @if (chargement()) {
+            <mat-spinner diameter="20" aria-hidden="true" />
+            Analyse en cours…
+          } @else {
+            Importer
+          }
+        </button>
+      </mat-card-actions>
+    </mat-card>
+
+    <p class="visuellement-cache" aria-live="polite">{{ chargement() ? 'Analyse du ticket en cours' : '' }}</p>
+  </main>
+</div>

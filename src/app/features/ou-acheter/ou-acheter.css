@@ -1,0 +1,23 @@
+/* Propre à « Où acheter » ; le reste de la mise en page vient de ../prix/mise-en-page.css. */
+.reglages { display: grid; gap: var(--e5); }
+.produit { display: grid; gap: var(--e2); align-content: start; }
+.choisi { color: var(--encre-douce); font-size: 0.875rem; }
+.boutons { display: flex; flex-wrap: wrap; gap: var(--e3); }
+.deplacement { display: flex; flex-wrap: wrap; gap: var(--e4); border: 0; margin: 0; padding: 0; }
+.deplacement legend { width: 100%; margin-bottom: var(--e2); }
+.case { display: flex; align-items: center; gap: var(--e2); min-height: 44px; font-weight: 600; }
+.case input { width: 20px; height: 20px; accent-color: var(--panier); }
+.resultats { display: grid; gap: var(--e4); width: min(100%, 720px); }
+.resultats h2 { font-size: 1.35rem; }
+.liste { display: grid; gap: var(--e4); margin: 0; padding: 0; list-style: none; }
+.magasin { display: grid; gap: var(--e2); }
+.ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e3); }
+.magasin h3 { font-size: 1.1rem; }
+.montant { font: 600 1.6rem/1 var(--police-titre); }
+.points { font-family: var(--police-ticket); letter-spacing: 1px; }
+.compromis { color: var(--encre-douce); }
+.gain { color: var(--panier); font-weight: 600; }
+.perte { color: var(--erreur); font-weight: 600; }
+.ecartes summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.ecartes ul { display: grid; gap: var(--e3); padding-left: var(--e5); }
+.raison { color: var(--encre-douce); }

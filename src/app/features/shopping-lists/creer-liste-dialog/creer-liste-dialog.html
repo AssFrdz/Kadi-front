@@ -1,0 +1,91 @@
+<h2 mat-dialog-title>Créer une liste à partir de ce ticket</h2>
+
+<mat-dialog-content>
+  <p class="source">
+    <mat-icon svgIcon="ticket" aria-hidden="true" />
+    {{ donnees.enseigne ?? 'Ticket' }} · {{ donnees.acheteLe | dateAchat }}
+  </p>
+
+  <form id="form-creer-liste" (submit)="$event.preventDefault(); creer()">
+    <mat-form-field appearance="outline" class="nom">
+      <mat-label>Ajouter les articles à</mat-label>
+      <mat-select [value]="cible()" (selectionChange)="cible.set($event.value)" [disabled]="creation()">
+        <mat-option value="nouvelle">Une nouvelle liste</mat-option>
+        @for (l of listesActives(); track l.id) {
+          <mat-option [value]="l.id">{{ l.nom }} · {{ l.lignes.length }} article{{ l.lignes.length > 1 ? 's' : '' }}</mat-option>
+        }
+      </mat-select>
+      @if (!nouvelle()) {
+        <mat-hint>Un article déjà présent dans cette liste voit sa quantité augmentée.</mat-hint>
+      }
+    </mat-form-field>
+
+    @if (nouvelle()) {
+      <mat-form-field appearance="outline" class="nom">
+        <mat-label>Nom de la liste</mat-label>
+        <input matInput required [attr.maxlength]="nomMax" [value]="nom()" (input)="nom.set($any($event.target).value)"
+          placeholder="Courses semaine prochaine" [disabled]="creation()" />
+        @if (!nomValide()) {
+          <mat-hint class="hint-erreur">Donne un nom à ta liste.</mat-hint>
+        }
+        <mat-hint align="end">{{ nom().length }} / {{ nomMax }}</mat-hint>
+      </mat-form-field>
+    }
+  </form>
+
+  @if (chargement()) {
+    <div class="etat" role="status"><mat-spinner diameter="32" aria-hidden="true" />Lecture des produits…</div>
+  } @else if (produits().length === 0 && inconnus().length === 0 && !erreur()) {
+    <p class="etat">Ce ticket n’a aucun article à reprendre.</p>
+  }
+  @if (!chargement() && produits().length) {
+    <div class="entete-produits">
+      <span id="titre-produits" class="titre-produits">Produits <span class="compteur">{{ selection().size }} / {{ produits().length }}</span></span>
+      <button mat-button type="button" (click)="toutBasculer()" [disabled]="creation()">
+        {{ toutSelectionne() ? 'Tout décocher' : 'Tout cocher' }}
+      </button>
+    </div>
+    <mat-selection-list class="produits" aria-labelledby="titre-produits" [disabled]="creation()">
+      @for (p of produits(); track p.produitId) {
+        <mat-list-option togglePosition="before" [selected]="selection().has(p.produitId)"
+          (selectedChange)="basculer(p.produitId, $event)">
+          <span matListItemTitle>{{ p.nom }}</span>
+          @if (p.quantite > 1) {
+            <span matListItemMeta class="quantite">× {{ p.quantite }}</span>
+          }
+        </mat-list-option>
+      }
+    </mat-selection-list>
+  }
+
+  @if (!chargement() && inconnus().length) {
+    <div class="entete-produits">
+      <span id="titre-inconnus" class="titre-produits">Articles non reconnus
+        <span class="compteur">{{ selectionInconnus().size }} / {{ inconnus().length }}</span></span>
+    </div>
+    <mat-selection-list class="produits" aria-labelledby="titre-inconnus" aria-describedby="aide-inconnus" [disabled]="creation()">
+      @for (a of inconnus(); track a.rang) {
+        <mat-list-option togglePosition="before" [selected]="selectionInconnus().has(a.rang)"
+          (selectedChange)="basculerInconnu(a.rang, $event)">
+          <span matListItemTitle class="libelle-ticket">{{ a.libelle }}</span>
+          <span matListItemMeta class="pastille-perso">personnalisé</span>
+        </mat-list-option>
+      }
+    </mat-selection-list>
+    <p id="aide-inconnus" class="aide">Le catalogue ne les a pas reconnus. Ceux que tu laisses cochés sont gardés comme
+      produits personnalisés, avec le libellé du ticket : tu les retrouves dans ta liste, et l’administrateur pourra
+      les corriger et les ajouter au catalogue.</p>
+  }
+
+  @if (erreur()) {
+    <p class="erreur" role="alert"><mat-icon svgIcon="erreur" aria-hidden="true" />{{ erreur() }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="creation()">Annuler</button>
+  <button mat-flat-button type="submit" form="form-creer-liste" [disabled]="!peutCreer()">
+    @if (creation()) { <mat-spinner diameter="18" aria-hidden="true" /> }
+    {{ nouvelle() ? 'Créer' : 'Ajouter' }}
+  </button>
+</mat-dialog-actions>

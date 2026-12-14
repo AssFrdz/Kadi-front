@@ -1,0 +1,45 @@
+<div class="page">
+  <main class="conteneur contenu">
+    <div class="presentation">
+      <div>
+        <p class="sur-titre">DES PRIX VÉRIFIÉS, PAS DEVINÉS</p>
+        <h1>Prix <span class="feutre">récemment mis à jour</span></h1>
+        <p class="intro">
+          Chaque prix est la médiane des relevés récents dans le magasin, pondérée par la fiabilité de leur source.
+          Tes tickets importés l’alimentent si tu l’as accepté.
+        </p>
+      </div>
+      <a mat-stroked-button routerLink="/historique/import">Importer un ticket</a>
+    </div>
+
+    @if (chargement()) {
+      <div class="etat" role="status"><mat-spinner diameter="40" aria-hidden="true" /><p>Chargement des prix…</p></div>
+    } @else if (erreur()) {
+      <div class="etat" role="alert">
+        <p>{{ erreur() }}</p>
+        <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+      </div>
+    } @else if (prix().length === 0) {
+      <div class="etat"><p>Aucun prix mis à jour récemment.</p></div>
+    } @else {
+      <ul class="liste-prix">
+        @for (p of prix(); track p.produitId + p.magasin) {
+          <li class="prix">
+            <div class="prix__produit">
+              <span class="prix__nom">{{ p.produit }}</span>
+              <span class="prix__magasin">{{ p.magasin }}</span>
+            </div>
+            <div class="prix__valeur">
+              <span class="mono">{{ p.prix | euros }}{{ unites[p.unite] }}</span>
+              <kadi-variation-prix [prix]="p" />
+            </div>
+            <p class="prix__meta">
+              <span class="confiance confiance--{{ p.confiance.toLowerCase() }}">{{ confiances[p.confiance] }}</span>
+              Mis à jour le {{ p.misAJourLe | dateCourte }} · {{ sources[p.source] }}
+            </p>
+          </li>
+        }
+      </ul>
+    }
+  </main>
+</div>

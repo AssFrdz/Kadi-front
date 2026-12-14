@@ -16,7 +16,7 @@ describe('PrixApi', () => {
 
     api.prixDeReference(1, 30).subscribe();
     const requete = http.expectOne(
-      'http://127.0.0.1:8080/api/v1/produits/1/magasins/30/prix-de-reference',
+      '/api/v1/produits/1/magasins/30/prix-de-reference',
     );
     expect(requete.request.method).toBe('GET');
     requete.flush({});
@@ -33,7 +33,7 @@ describe('PrixApi', () => {
     };
 
     api.saisir(saisie).subscribe();
-    const requete = http.expectOne('http://127.0.0.1:8080/api/v1/releves');
+    const requete = http.expectOne('/api/v1/releves');
     expect(requete.request.method).toBe('POST');
     expect(requete.request.body).toEqual(saisie);
     requete.flush({});

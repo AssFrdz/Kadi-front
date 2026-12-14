@@ -1,0 +1,177 @@
+<div class="page">
+  <main class="conteneur contenu">
+    <div class="presentation">
+      <div>
+        <p class="sur-titre">LE MOINS CHER N’EST PAS TOUJOURS LE MEILLEUR</p>
+        <h1>Où <span class="feutre">acheter</span> ce produit ?</h1>
+        <p class="intro">
+          Kadi compare les magasins autour de vous sur trois critères : le prix, la distance et la
+          confiance du prix. Il garde ceux qu’aucun autre ne bat sur les trois à la fois, et dit
+          pourquoi il écarte les autres.
+        </p>
+      </div>
+    </div>
+
+    <div class="carte reglages">
+      <div class="choix">
+        <div class="produit">
+          <app-champ-de-recherche
+            identifiant="ou-acheter-produit"
+            etiquette="Produit"
+            indication="Nom ou code-barres"
+            [chercher]="rechercherProduits"
+            [libelle]="afficherProduit"
+            (choisi)="choisirProduit($event)"
+          />
+          @if (produit(); as p) {
+            <p class="choisi">Produit choisi : <strong>{{ p.libelle }}</strong></p>
+          }
+        </div>
+
+        <div class="champ">
+          <span class="champ__libelle">Votre position</span>
+          <div class="boutons">
+            <button type="button" class="bouton bouton--secondaire" (click)="meLocaliser()"
+              [disabled]="localisation() === 'en-cours'">
+              {{ localisation() === 'en-cours' ? 'Localisation…' : 'Me localiser' }}
+            </button>
+            <button type="button" class="bouton bouton--secondaire" (click)="positionDeDemo()">
+              Position de démonstration (Clichy)
+            </button>
+          </div>
+          @if (localisation() === 'refusee') {
+            <p class="aide" role="alert">
+              Position indisponible. Autorisez la localisation, ou prenez la position de démonstration.
+            </p>
+          }
+          @if (position(); as pos) {
+            <p class="choisi">
+              {{ pos.source === 'demo' ? 'Démonstration' : 'Votre appareil' }} :
+              {{ coordonnee(pos.latitude) }} ; {{ coordonnee(pos.longitude) }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="choix">
+        <div class="champ">
+          <label class="champ__libelle" for="ou-acheter-rayon">Rayon de recherche</label>
+          <select id="ou-acheter-rayon" class="champ__saisie" (change)="changerRayon($any($event.target).value)">
+            @for (rayon of rayons; track rayon) {
+              <option [value]="rayon" [selected]="rayon === rayonKm()">{{ rayon }} km</option>
+            }
+          </select>
+        </div>
+
+        <fieldset class="champ deplacement">
+          <legend class="champ__libelle">Compter le trajet ?</legend>
+          <label class="case">
+            <input type="radio" name="mode" [checked]="mode() === 'AUCUN'" (change)="changerMode('AUCUN')" />
+            Non
+          </label>
+          <label class="case">
+            <input type="radio" name="mode" [checked]="mode() === 'PIED'" (change)="changerMode('PIED')" />
+            À pied (gratuit)
+          </label>
+          <label class="case">
+            <input type="radio" name="mode" [checked]="mode() === 'VOITURE'" (change)="changerMode('VOITURE')" />
+            En voiture
+          </label>
+        </fieldset>
+      </div>
+
+      @if (mode() === 'VOITURE') {
+        <div class="choix">
+          <div class="champ">
+            <label class="champ__libelle" for="ou-acheter-conso">Consommation (litres aux 100 km)</label>
+            <input id="ou-acheter-conso" class="champ__saisie" type="number" min="0.1" max="30" step="0.1"
+              [value]="litresAux100Km()" (change)="changerConsommation($any($event.target).value)" />
+          </div>
+          <div class="champ">
+            <label class="champ__libelle" for="ou-acheter-litre">Prix du litre (€)</label>
+            <input id="ou-acheter-litre" class="champ__saisie" type="number" min="0.01" max="10" step="0.01"
+              [value]="prixDuLitre()" (change)="changerPrixDuLitre($any($event.target).value)" />
+          </div>
+        </div>
+      }
+    </div>
+
+    <section class="resultats" aria-live="polite">
+      @switch (etat().nom) {
+        @case ('attente') {
+          <p class="aide">Choisissez un produit et une position : les magasins s’afficheront ici.</p>
+        }
+        @case ('chargement') {
+          <p class="aide" role="status">Comparaison des magasins…</p>
+        }
+        @case ('erreur') {
+          <p class="message-erreur" role="alert">{{ messageErreur() }}</p>
+        }
+        @case ('trouve') {
+          @if (resultat(); as r) {
+            @if (r.retenus.length === 0) {
+              <section class="carte etat">
+                <h2>Aucun prix connu dans ce rayon.</h2>
+                <p>Aucun magasin à moins de {{ rayonKm() }} km n’a de prix pour ce produit. Essayez un rayon plus grand.</p>
+              </section>
+            } @else {
+              <h2>{{ r.retenus.length }} magasin{{ r.retenus.length > 1 ? 's' : '' }} à considérer</h2>
+              <ol class="liste">
+                @for (retenu of r.retenus; track retenu.magasin.magasinId; let premier = $first) {
+                  <li class="carte magasin">
+                    <div class="ligne">
+                      <h3>{{ retenu.magasin.magasin }}</h3>
+                      <p class="montant">{{ euros(retenu.magasin.prix) }}</p>
+                    </div>
+                    <div class="ligne">
+                      <span>{{ km(retenu.magasin.distanceKm) }}</span>
+                      <span [class]="niveau(retenu.magasin.confiance).pastille">
+                        <span class="points" aria-hidden="true">{{ points(retenu.magasin.confiance) }}</span>
+                        {{ niveau(retenu.magasin.confiance).texte }}
+                      </span>
+                    </div>
+                    @if (premier) {
+                      <p class="compromis">Le plus proche : c’est la référence des autres.</p>
+                    } @else {
+                      <p class="compromis">
+                        {{ euros(retenu.economie) }} de moins que le plus proche, pour
+                        {{ km(retenu.detourKm) }} de détour aller-retour
+                        @if (retenu.economieParKm !== null) {
+                          ({{ euros(retenu.economieParKm) }} par km)
+                        }
+                      </p>
+                      @if (retenu.gainNet !== null) {
+                        @if (retenu.gainNet >= 0) {
+                          <p class="gain">Gain après le trajet : {{ euros(retenu.gainNet) }}</p>
+                        } @else {
+                          <p class="perte">Le trajet coûte plus que l’économie : {{ euros(retenu.gainNet) }}</p>
+                        }
+                      }
+                    }
+                  </li>
+                }
+              </ol>
+            }
+
+            @if (r.ecartes.length > 0) {
+              <details class="ecartes">
+                <summary>{{ r.ecartes.length }} magasin{{ r.ecartes.length > 1 ? 's' : '' }} écarté{{ r.ecartes.length > 1 ? 's' : '' }}, et pourquoi</summary>
+                <ul>
+                  @for (ecarte of r.ecartes; track ecarte.magasin.magasinId) {
+                    <li>
+                      <strong>{{ ecarte.magasin.magasin }}</strong>
+                      · {{ euros(ecarte.magasin.prix) }} · {{ km(ecarte.magasin.distanceKm) }}
+                      · {{ niveau(ecarte.magasin.confiance).texte }}
+                      <br />
+                      <span class="raison">{{ ecarte.raison }}</span>
+                    </li>
+                  }
+                </ul>
+              </details>
+            }
+          }
+        }
+      }
+    </section>
+  </main>
+</div>

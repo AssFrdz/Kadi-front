@@ -1,0 +1,78 @@
+<div class="page">
+
+  <main class="conteneur contenu">
+    <a class="retour" routerLink="/shopping-lists"><mat-icon svgIcon="retour" aria-hidden="true" />Toutes mes listes</a>
+
+    @if (chargement()) {
+      <div class="etat" role="status"><mat-spinner diameter="40" aria-hidden="true" /><p>Chargement de la liste…</p></div>
+    } @else if (erreur()) {
+      <div class="etat" role="alert">
+        <p>{{ erreur() }}</p>
+        <a mat-flat-button routerLink="/shopping-lists">Revenir à mes listes</a>
+      </div>
+    } @else if (liste(); as l) {
+      <header class="titre">
+        <div>
+          <h1>{{ l.nom }}</h1>
+          <p class="meta">
+            Créée le {{ l.dateCreation | dateCourte }}
+            @if (l.ticketSourceId !== null) {
+              · <a [routerLink]="['/historique', l.ticketSourceId]">voir l’achat d’origine</a>
+            }
+          </p>
+        </div>
+        <div class="actions">
+          @if (!l.archivee) {
+            <button mat-flat-button type="button" (click)="ajouterArticles()">
+              <mat-icon svgIcon="ajouter" aria-hidden="true" />Ajouter des articles
+            </button>
+          }
+          @if (l.principale) {
+            <a mat-stroked-button routerLink="/liste"><mat-icon svgIcon="voir" aria-hidden="true" />Gérer Ma liste</a>
+          } @else {
+            <button mat-stroked-button type="button" (click)="basculerArchive()" [disabled]="action()">
+              <mat-icon [svgIcon]="l.archivee ? 'restaurer' : 'archiver'" aria-hidden="true" />
+              {{ l.archivee ? 'Restaurer' : 'Archiver' }}
+            </button>
+            <button mat-stroked-button type="button" class="supprimer" (click)="supprimer()" [disabled]="action()">
+              <mat-icon svgIcon="supprimer" aria-hidden="true" />Supprimer
+            </button>
+          }
+        </div>
+      </header>
+
+      @if (l.archivee) {
+        <p class="bandeau bandeau--archivee"><mat-icon svgIcon="archiver" aria-hidden="true" />Liste archivée : elle se consulte, mais ne se coche plus.</p>
+      } @else if (terminee() && !l.principale) {
+        <p class="bandeau bandeau--terminee" role="status">
+          <mat-icon svgIcon="coherent" aria-hidden="true" />Tout est acheté ! Tu peux archiver cette liste.
+        </p>
+      }
+
+      <mat-card appearance="outlined" class="carte-liste">
+        <div class="progression">
+          <p id="progression-texte"><strong class="mono">{{ achetes() }} / {{ total() }}</strong> produits achetés</p>
+          <mat-progress-bar mode="determinate" [value]="pourcentage()" aria-labelledby="progression-texte" />
+        </div>
+
+        <mat-list class="checklist" role="list">
+          @for (ligne of l.lignes; track cleLigne(ligne)) {
+            <mat-list-item role="listitem" class="ligne" [class.ligne--cochee]="ligne.coche">
+              <mat-checkbox [checked]="ligne.coche" [disabled]="l.archivee" (change)="cocher(ligne, $event.checked)">
+                <span class="nom">{{ ligne.nom }}</span>
+                @if (ligne.besoinPersonnelId != null) {
+                  <span class="pastille-perso">personnalisé</span>
+                }
+                @if (ligne.quantite > 1) {
+                  <span class="quantite mono">× {{ ligne.quantite }}</span>
+                }
+              </mat-checkbox>
+            </mat-list-item>
+          }
+        </mat-list>
+      </mat-card>
+    }
+
+    <p class="visuellement-cache" aria-live="polite">{{ annonce() }}</p>
+  </main>
+</div>
