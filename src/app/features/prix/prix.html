@@ -31,6 +31,13 @@
       />
     </div>
 
+    @if (produitChoisi(); as p) {
+      <a class="bouton bouton--secondaire ou-acheter" routerLink="/ou-acheter"
+        [queryParams]="{ produit: p.id, libelle: p.libelle }">
+        Où acheter ce produit autour de moi ?
+      </a>
+    }
+
     <section class="resultat" aria-live="polite">
       @switch (etat().nom) {
         @case ('attente') {

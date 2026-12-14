@@ -17,6 +17,7 @@ const MENU: readonly EntreeMenu[] = [
   { libelle: 'Historique des achats', lien: '/historique', exact: false },
   { libelle: 'Catalogue', lien: '/catalogue', exact: false },
   { libelle: 'Prix', lien: '/prix', exact: false },
+  { libelle: 'Où acheter', lien: '/ou-acheter', exact: false },
 ];
 
 const ADMINISTRATION: readonly EntreeMenu[] = [
