@@ -22,11 +22,15 @@ export interface MagasinRetenu {
   gainNet: number | null;
 }
 
-/** Un magasin écarté, le magasin témoin qui le bat, et la phrase qui l'explique. */
+/**
+ * Un magasin écarté et la phrase qui l'explique. DOMINE : un témoin le bat sur les trois critères.
+ * UNITE_DIFFERENTE : son prix est au kilo ou au litre quand les autres sont à la pièce ; il n'a pas de témoin.
+ */
 export interface MagasinEcarte {
   magasin: MagasinCompare;
-  temoin: MagasinCompare;
+  temoin: MagasinCompare | null;
   raison: string;
+  motif: 'DOMINE' | 'UNITE_DIFFERENTE';
 }
 
 export interface ResultatOuAcheter {
