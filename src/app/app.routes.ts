@@ -65,6 +65,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/prix/ajouter-prix').then((m) => m.AjouterPrix),
   },
   {
+    path: 'ou-acheter',
+    title: 'Où acheter ce produit — Kadi',
+    loadComponent: () => import('./features/ou-acheter/ou-acheter').then((m) => m.OuAcheter),
+  },
+  {
     path: 'moderation',
     title: 'Modération — Kadi',
     loadComponent: () => import('./features/moderation/moderation').then((m) => m.Moderation),

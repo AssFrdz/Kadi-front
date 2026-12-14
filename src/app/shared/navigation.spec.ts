@@ -39,7 +39,7 @@ describe('Navigation', () => {
   it('organise le menu par usage, sans import de ticket ni connexion', () => {
     const element = creer(false);
 
-    expect(entrees(element)).toEqual(['Accueil', 'Mes listes', 'Historique des achats', 'Catalogue', 'Prix']);
+    expect(entrees(element)).toEqual(['Accueil', 'Mes listes', 'Historique des achats', 'Catalogue', 'Prix', 'Où acheter']);
     expect(element.textContent).not.toMatch(/importer|connect|créer un compte/i);
   });
 

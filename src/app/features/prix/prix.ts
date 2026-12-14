@@ -40,8 +40,12 @@ export class Prix {
   protected readonly afficherMagasin = (magasin: MagasinTrouve) =>
     `${magasin.nom} · ${magasin.enseigne}`;
 
+  /** Le produit choisi, pour ouvrir « Où acheter » (F3) sans le chercher une seconde fois. */
+  protected readonly produitChoisi = signal<ProduitTrouve | null>(null);
+
   protected choisirProduit(produit: ProduitTrouve): void {
     this.produit = produit;
+    this.produitChoisi.set(produit);
     this.chargerSiPret();
   }
 
