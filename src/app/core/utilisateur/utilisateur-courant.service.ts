@@ -25,6 +25,9 @@ export class UtilisateurCourantService {
   readonly id = signal<number | null>(lireIdStocke());
   readonly erreur = signal('');
   readonly courant = computed(() => this.utilisateurs().find((u) => u.id === this.id()) ?? null);
+  readonly estAdmin = computed(() => this.courant()?.role === 'ADMINISTRATEUR');
+  /** « Karim (consommateur) » → « Karim ». */
+  readonly prenom = computed(() => this.courant()?.nomAffiche.replace(/\s*\(.*\)\s*$/, '') ?? '');
 
   charger(): void {
     this.erreur.set('');

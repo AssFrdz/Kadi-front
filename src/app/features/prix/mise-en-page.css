@@ -14,6 +14,7 @@ h1 { margin-block: var(--e2) var(--e3); font-size: clamp(2.2rem, 5vw, 3.5rem); }
 .resultat { display: grid; justify-items: start; gap: var(--e4); width: min(100%, 640px); }
 .prix { font: 600 clamp(2.5rem, 7vw, 3.5rem)/1 var(--police-titre); }
 .aide { color: var(--encre-douce); }
+.ou-acheter { justify-self: start; }
 .etat { display: grid; gap: var(--e4); width: min(100%, 560px); }
 .etat h2 { font-size: 1.35rem; }
 .etat .bouton { justify-self: start; }

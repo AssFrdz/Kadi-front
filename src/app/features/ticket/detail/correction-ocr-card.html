@@ -1,0 +1,39 @@
+<mat-card appearance="outlined" class="alerte" role="region" aria-labelledby="titre-correction">
+  <mat-card-header>
+    <mat-icon mat-card-avatar class="alerte__icone" svgIcon="corriger" aria-hidden="true" />
+    <mat-card-title id="titre-correction">Correction OCR détectée</mat-card-title>
+    <mat-card-subtitle>
+      Ligne {{ correction().rang }}@if (libelleLigne()) { · <span class="ticket">{{ libelleLigne() }}</span> }
+    </mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <dl class="valeurs">
+      <div class="valeur valeur--lue">
+        <dt>Valeur lue</dt>
+        <dd><s>{{ correction().lu }}</s></dd>
+      </div>
+      <mat-icon class="fleche" svgIcon="suivant" aria-hidden="true" />
+      <div class="valeur valeur--corrigee">
+        <dt>Valeur corrigée</dt>
+        <dd>{{ valeurCorrigee() }}</dd>
+      </div>
+    </dl>
+    <p class="explication">Avec cette valeur, la somme des articles retombe sur le total imprimé.</p>
+  </mat-card-content>
+
+  <mat-card-actions>
+    <button mat-flat-button type="button" (click)="accepter.emit(correction())" [disabled]="enCours()">
+      @if (enCours()) {
+        <mat-spinner diameter="18" aria-hidden="true" />
+      } @else {
+        <mat-icon svgIcon="valider" aria-hidden="true" />
+      }
+      Accepter
+    </button>
+    <button mat-stroked-button type="button" (click)="refuser.emit(correction())" [disabled]="enCours()">
+      <mat-icon svgIcon="fermer" aria-hidden="true" />
+      Refuser
+    </button>
+  </mat-card-actions>
+</mat-card>

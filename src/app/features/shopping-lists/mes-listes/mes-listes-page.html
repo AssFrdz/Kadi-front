@@ -1,0 +1,112 @@
+<div class="page">
+
+  <main class="conteneur contenu">
+    <div class="presentation">
+      <div>
+        <p class="sur-titre">TES COURSES, PRÊTES À L’AVANCE</p>
+        <h1>Mes <span class="feutre">listes</span></h1>
+        <p class="intro">Crée une liste ou refais-la depuis un achat passé, coche au fil du magasin, archive-la une fois les courses faites.</p>
+      </div>
+      <div class="actions-entete">
+        <a mat-stroked-button routerLink="/historique">
+          <mat-icon svgIcon="ticket" aria-hidden="true" />Partir d’un achat
+        </a>
+        <button mat-flat-button type="button" (click)="nouvelleListe()">
+          <mat-icon svgIcon="ajouter" aria-hidden="true" />Nouvelle liste
+        </button>
+      </div>
+    </div>
+
+    @if (annonce()) {
+      <p class="annonce" role="status">{{ annonce() }}</p>
+    }
+
+    @if (chargement()) {
+      <div class="etat" role="status"><mat-spinner diameter="40" aria-hidden="true" /><p>Chargement de tes listes…</p></div>
+    } @else if (erreur()) {
+      <div class="etat" role="alert">
+        <p>{{ erreur() }}</p>
+        <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+      </div>
+    } @else {
+      <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" animationDuration="150ms"
+        [selectedIndex]="onglet()" (selectedIndexChange)="onglet.set($event)">
+        <mat-tab>
+          <ng-template mat-tab-label>Actives <span class="compte">{{ actives().length }}</span></ng-template>
+          @if (actives().length === 0) {
+            <div class="vide">
+              <p>Aucune liste en cours.</p>
+              <button mat-flat-button type="button" (click)="nouvelleListe()">Nouvelle liste</button>
+              <a mat-stroked-button routerLink="/historique">Partir d’un achat</a>
+            </div>
+          } @else {
+            <ul class="grille">
+              @for (liste of actives(); track liste.id) {
+                <li><ng-container *ngTemplateOutlet="carte; context: { $implicit: liste }" /></li>
+              }
+            </ul>
+          }
+        </mat-tab>
+
+        <mat-tab>
+          <ng-template mat-tab-label>Archivées <span class="compte">{{ archivees().length }}</span></ng-template>
+          @if (archivees().length === 0) {
+            <div class="vide"><p>Aucune liste archivée.</p></div>
+          } @else {
+            <ul class="grille">
+              @for (liste of archivees(); track liste.id) {
+                <li><ng-container *ngTemplateOutlet="carte; context: { $implicit: liste }" /></li>
+              }
+            </ul>
+          }
+        </mat-tab>
+      </mat-tab-group>
+    }
+
+    <ng-template #carte let-liste>
+      <mat-card appearance="outlined" class="carte-liste" [class.carte-liste--archivee]="liste.archivee"
+        [class.carte-liste--f1]="liste.principale">
+        <mat-card-header>
+          <mat-card-title>
+            <a [routerLink]="lien(liste)">{{ liste.nom }}</a>
+          </mat-card-title>
+          <mat-card-subtitle>
+            {{ liste.lignes.length }} produit{{ liste.lignes.length > 1 ? 's' : '' }}
+            @if (personnalises(liste); as n) { · dont {{ n }} personnalisé{{ n > 1 ? 's' : '' }} }
+            @if (!liste.principale) { · Créée le {{ liste.dateCreation | dateCourte }} }
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          @if (liste.principale) {
+            <span class="origine origine--f1">Ta liste principale</span>
+          } @else if (liste.ticketSourceId !== null) {
+            <span class="origine"><mat-icon svgIcon="ticket" aria-hidden="true" />Depuis un achat</span>
+          }
+          <div class="progression">
+            <mat-progress-bar mode="determinate" [value]="progression(liste)"
+              [attr.aria-label]="'Progression de ' + liste.nom" />
+            <span class="mono">{{ coches(liste) }} / {{ liste.lignes.length }}</span>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions>
+          <a mat-flat-button [routerLink]="lien(liste)" [attr.aria-label]="'Voir ' + liste.nom">
+            <mat-icon svgIcon="voir" aria-hidden="true" />Voir
+          </a>
+          @if (!liste.principale) {
+            <button mat-stroked-button type="button" (click)="basculerArchive(liste)" [disabled]="occupe(liste)"
+              [attr.aria-label]="(liste.archivee ? 'Restaurer ' : 'Archiver ') + liste.nom">
+              <mat-icon [svgIcon]="liste.archivee ? 'restaurer' : 'archiver'" aria-hidden="true" />
+              {{ liste.archivee ? 'Restaurer' : 'Archiver' }}
+            </button>
+            <button mat-icon-button type="button" class="supprimer" (click)="supprimer(liste)" [disabled]="occupe(liste)"
+              [attr.aria-label]="'Supprimer ' + liste.nom">
+              <mat-icon svgIcon="supprimer" />
+            </button>
+          }
+        </mat-card-actions>
+      </mat-card>
+    </ng-template>
+  </main>
+</div>

@@ -11,16 +11,30 @@ npm ci
 npm start
 ```
 
-Ouvrir <http://localhost:4200>. La charte vivante est sur <http://localhost:4200/charte>. Pour vérifier le projet : `npm run build` et `npm test -- --watch=false`. Pour lancer tous les niveaux de tests (back, front et bout en bout), utiliser `back/scripts/tester-tout.ps1` (voir le README du back).
+Ouvrir <http://localhost:4200>. En développement, `ng serve` relaie `/api` vers le back sur `http://127.0.0.1:8080` (`proxy.conf.mjs`) : le front fonctionne sur n'importe quel port, sans réglage CORS. La charte vivante est sur <http://localhost:4200/charte>. Pour vérifier le projet : `npm run build` et `npm test -- --watch=false`. Pour lancer tous les niveaux de tests (back, front et bout en bout), utiliser `back/scripts/tester-tout.ps1` (voir le README du back).
 
 ## État et organisation
 
-La page d'accueil est une vitrine de la charte. Il n'y a pas de connexion : la liste déroulante « Utilisateur actuel », en haut de chaque page, simule l'utilisateur connecté (profils fournis par `GET /api/v1/utilisateurs`) ; le catalogue est consultable et « Ma liste » permet de construire sa liste de courses (F1).
+Kadi n'a pas de connexion : l'en-tête commun (`src/app/shared/navigation.ts`) propose un sélecteur « Utilisateur actuel », alimenté par `GET /api/v1/utilisateurs`. L'identifiant choisi part dans l'en-tête `X-Utilisateur-Id` de chaque appel à l'API (`src/app/core/utilisateur/`).
+
+Le parcours est organisé autour des usages, et non des tickets :
+
+| Menu | Route | Rôle |
+|---|---|---|
+| Accueil | `/` | Tableau de bord : actions rapides (nouvelle liste, import de ticket), listes actives, derniers achats, produits les plus achetés, prix récents |
+| Mes listes | `/shopping-lists`, `/shopping-lists/:id` | Plusieurs listes nommées, datées, à cocher, archivables et supprimables ; création à la main ou depuis un achat |
+| Historique des achats | `/historique`, `/historique/:id` | Tickets importés ; le détail d'un ticket montre son résumé, ses articles, la correction OCR et les rapprochements, et permet d'en recréer une liste |
+| Catalogue | `/catalogue` | Consultation du catalogue local, ajout à « Ma liste » (F1) |
+| Prix | `/prix`, `/prix/ajouter`, `/prix/recents` | Prix fiable d'un produit dans un magasin et ajout d'un relevé (F2) ; prix récemment mis à jour (simulés) |
+| Modération (admin seulement) | `/moderation` | Modération des besoins (F1) |
+| Administration (admin seulement) | `/admin/rapprochements` | Validation des rapprochements entre lignes de ticket et produits |
+
+L'import de ticket (`/historique/import`) n'a pas d'entrée de menu : on y accède depuis l'accueil et depuis l'historique. Les anciennes adresses `/tickets/…` redirigent vers `/historique/…`. « Ma liste » (`/liste`, F1, branchée sur `/api/v1/liste`) reste accessible depuis le catalogue ; c'est la liste principale, en tête de « Mes listes » (`/shopping-lists`, branchée sur `/api/v1/listes`). L'import, l'historique et le détail d'un ticket appellent le back (`POST /api/v1/tickets`, `GET /api/v1/tickets`, `GET /api/v1/tickets/{id}`). Restent simulés en mémoire, faute de route dans le back : la validation des rapprochements par l'administrateur, l'acceptation d'une correction (déjà appliquée par le back à l'import) et les prix récents (services `*-api.ts` qui indiquent la route REST visée).
 
 - `src/styles/tokens.css` : couleurs, polices, espacements, rayons, reliefs (seule source des valeurs).
 - `src/styles/base.css` : reset et règles globales ; `components.css` : boutons, champs, pastilles, cartes.
-- `src/app/features/accueil/` et `src/app/features/charte/` : pages existantes, chargées à la demande.
-- `public/logo-kadi.png` : logo détouré (fond transparent) tiré de `doc/logo-kadi-source.png` ; `public/favicon.svg` : panier seul, en vectoriel.
+- `src/app/features/` : une page par domaine (accueil, shopping-lists, ticket, catalogue, prix, admin, charte), chargée à la demande.
+- `public/logo-kadi.png` : logo détouré (fond transparent) tiré de `Logo Kadi.png` ; `public/favicon.svg` : panier seul, en vectoriel.
 - `doc/charte-visuelle.md` : intentions de design et règles d'usage.
 - `src/app/core/api/produits-api.ts` : seul fichier qui appelle `GET /api/v1/produits` (recherche commune F1/F2).
 - `src/app/shared/recherche-produit/` : champ de recherche de produit partagé (F1 « Ma liste », F2 « Prix d'un produit » et « Ajouter un prix »).
@@ -29,7 +43,7 @@ La page d'accueil est une vitrine de la charte. Il n'y a pas de connexion : la l
 
 Pour les prochaines features, créer un dossier par domaine sous `src/app/features/`, et placer les composants et services réellement partagés sous `src/app/shared/`. Ne pas créer d'abstraction ou d'endpoint hypothétique avant d'en avoir besoin. Centraliser les appels HTTP dans des services dédiés et typer les réponses à partir du contrat OpenAPI effectif, en présentant explicitement chargement, erreur et absence de données.
 
-**Utilisateur simulé.** `UtilisateurCourantService` (`src/app/core/utilisateur/`) charge les profils, garde l'id choisi dans un signal et dans `localStorage` (premier consommateur par défaut). L'intercepteur `utilisateurCourantInterceptor` ajoute l'en-tête `X-Utilisateur-Id` à chaque appel de l'API ; aucun cookie ni jeton CSRF n'est échangé. Le composant `kadi-selecteur-utilisateur` affiche la liste déroulante ; changer de profil recharge « Ma liste ».
+**Utilisateur simulé.** `UtilisateurCourantService` (`src/app/core/utilisateur/`) charge les profils, garde l'id choisi dans un signal et dans `localStorage` (premier consommateur par défaut). L'intercepteur `utilisateurCourantInterceptor` ajoute l'en-tête `X-Utilisateur-Id` à chaque appel de l'API ; aucun cookie ni jeton CSRF n'est échangé. La liste déroulante est dans l'en-tête commun (`kadi-navigation`) ; changer de profil recharge « Ma liste ».
 
 La page <http://127.0.0.1:4200/catalogue> affiche les produits déjà présents dans la base, par pages, sans connexion. Chaque carte a un bouton « + Ajouter à ma liste » qui ajoute une unité du produit à la liste de l'utilisateur choisi (un second clic augmente la quantité), et sa photo s'ouvre en grand dans un nouvel onglet. La barre de recherche et les cartes produit sont accompagnées d'un panneau de filtres latéral, repliable sur téléphone. Elle indique si le catalogue est vide. Pour les fiches importées, elle affiche la photo Open Food Facts disponible avec ses crédits, ou une illustration de remplacement si elle est absente ou inaccessible. La recherche propose jusqu'à sept fiches du catalogue local dès trois caractères, sans interroger Open Food Facts à chaque saisie ; lorsqu'il existe plus de résultats retenus, « Voir tous les résultats » permet de les parcourir par pages. Les filtres marque et format s'appliquent à la recherche et au parcours du catalogue local, puis réinitialisent la pagination en cours. Effacer la recherche rétablit le catalogue. Voir le README du back pour les licences et les limites de ce prototype. Les filtres de catégorie et de type, les tris avancés et un import à grande échelle restent à implémenter ; l'ajout se fait depuis « Ma liste ».
 
@@ -43,7 +57,7 @@ Le filtre de marque propose une sélection unique dans les marques connues. Le n
 
 <http://127.0.0.1:4200/liste>, pour le profil choisi dans la liste déroulante « Utilisateur actuel ». Sans profil sélectionné, la page invite à en choisir un ; changer de profil affiche la liste de ce profil.
 
-**Modération.** Quand « Admin Kadi » est choisi, le bandeau affiche un lien « Modération des besoins » vers <http://127.0.0.1:4200/moderation> : l'administrateur y accepte les besoins personnels proposés (avec un libellé corrigé, ou en les rattachant à un besoin existant) ou les refuse ; onglets En attente, Acceptés et Refusés.
+**Modération.** Quand « Admin Kadi » est choisi, le menu affiche « Modération » vers <http://127.0.0.1:4200/moderation> : l'administrateur y accepte les besoins personnels proposés (avec un libellé corrigé, ou en les rattachant à un besoin existant) ou les refuse ; onglets En attente, Acceptés et Refusés.
 
 - La recherche propose, dès 2 caractères, les produits précis, les besoins génériques (indiqués « Référence non précisée ») et les besoins personnels de l'utilisateur (« Mon besoin »). Un résultat approché, par exemple malgré une faute de frappe, est signalé « À confirmer ».
 - Rien n'est ajouté avant que l'utilisateur choisisse une suggestion puis valide la quantité, l'unité et, pour un besoin, un format souhaité facultatif conservé tel que saisi. Les unités proposées sont celles renvoyées par le back : article seulement pour un produit précis, selon la nature pour un besoin générique.

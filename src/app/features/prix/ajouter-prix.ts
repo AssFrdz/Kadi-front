@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { ProduitsApi, ProduitTrouve } from '../../core/api/produits-api';
 import { ChampDeRecherche } from '../../shared/champ-de-recherche/champ-de-recherche';
 import { prixEnEuros } from '../../shared/prix/libelles';
@@ -20,7 +19,7 @@ type Etat =
  */
 @Component({
   selector: 'app-ajouter-prix',
-  imports: [ChampDeRecherche, RouterLink],
+  imports: [ChampDeRecherche],
   templateUrl: './ajouter-prix.html',
   styleUrls: ['./mise-en-page.css', './ajouter-prix.css'],
 })

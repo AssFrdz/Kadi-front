@@ -1,0 +1,40 @@
+.page { min-height: 100vh; }
+.contenu { display: grid; gap: var(--e6); padding-block: var(--e7) var(--e8); }
+.presentation { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--e5); }
+.sur-titre { color: var(--panier); font: 600 0.75rem var(--police-texte); letter-spacing: 0.1em; }
+h1 { margin: var(--e2) 0 var(--e3); font-size: clamp(2rem, 6vw, 3.25rem); }
+.intro { max-width: 62ch; color: var(--encre-douce); }
+.mono { font-family: var(--police-ticket); }
+
+.etat { display: grid; justify-items: center; gap: var(--e4); padding: var(--e7) 0; color: var(--encre-douce); text-align: center; }
+.etat__icone { width: 48px; height: 48px; color: var(--panier); }
+
+.table-cadre { overflow-x: auto; border: var(--epaisseur) solid var(--trait); border-radius: var(--rayon-l); background: var(--surface); box-shadow: var(--relief-m); }
+.table-tickets { width: 100%; }
+.table-tickets th { font-weight: 700; }
+.num { text-align: right; }
+.cellule-enseigne a { font: 600 1rem var(--police-titre); text-underline-offset: 4px; }
+.cellule-actions { white-space: nowrap; text-align: right; }
+.cellule-actions > * + * { margin-left: var(--e2); }
+
+@media (max-width: 720px) {
+  .contenu { gap: var(--e5); padding-block: var(--e5) var(--e7); }
+  .presentation > a { width: 100%; }
+
+  /* Une carte par ticket */
+  .table-cadre { overflow: visible; border: 0; background: none; box-shadow: none; }
+  .table-tickets, .table-tickets tbody { display: grid; gap: var(--e3); }
+  .table-tickets thead { display: none; }
+  .table-tickets tr.mat-mdc-row {
+    display: grid; grid-template-columns: repeat(3, auto); gap: var(--e2) var(--e4); height: auto;
+    padding: var(--e4); border: var(--epaisseur) solid var(--trait); border-radius: var(--rayon-m);
+    background: var(--surface); box-shadow: var(--relief);
+  }
+  .table-tickets td.mat-mdc-cell { display: grid; gap: 2px; padding: 0; border: 0; text-align: left; }
+  .table-tickets td[data-label]::before { content: attr(data-label); color: var(--encre-douce); font: 600 0.75rem var(--police-texte); }
+  .table-tickets td.cellule-enseigne, .table-tickets td.cellule-actions { grid-column: 1 / -1; }
+  .table-tickets td.cellule-enseigne a { font-size: 1.125rem; }
+  .cellule-actions { display: flex !important; gap: var(--e2); margin-top: var(--e2); }
+  .cellule-actions > * { flex: 1; }
+  .cellule-actions > * + * { margin-left: 0; }
+}

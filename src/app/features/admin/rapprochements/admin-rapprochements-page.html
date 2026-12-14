@@ -1,0 +1,145 @@
+<div class="page">
+
+  <main class="conteneur contenu">
+    <p class="sur-titre">MODÉRATION DES TICKETS</p>
+    <h1>Rapprochements <span class="feutre">catalogue</span></h1>
+    <p class="intro">
+      Confirme les correspondances incertaines entre les libellés lus sur les tickets et les produits du catalogue.
+      Chaque décision est mémorisée pour l’enseigne : le même libellé sera reconnu automatiquement la prochaine fois.
+    </p>
+
+    @if (annonce()) {
+      <p class="annonce" role="status"><mat-icon svgIcon="coherent" aria-hidden="true" />{{ annonce() }}</p>
+    }
+
+    @if (chargement()) {
+      <div class="etat" role="status"><mat-spinner diameter="40" aria-hidden="true" /><p>Chargement des propositions…</p></div>
+    } @else if (erreur()) {
+      <div class="etat" role="alert">
+        <p>{{ erreur() }}</p>
+        <button mat-flat-button type="button" (click)="charger()">Réessayer</button>
+      </div>
+    } @else {
+      <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" animationDuration="150ms" class="onglets">
+        <!-- ONGLET À VALIDER -->
+        <mat-tab>
+          <ng-template mat-tab-label>À valider <span class="compte">{{ aValider().length }}</span></ng-template>
+
+          @if (aValider().length === 0) {
+            <p class="vide">Rien à valider : toutes les propositions ont été traitées.</p>
+          }
+          <ul class="liste">
+            @for (r of aValider(); track r.ligneId) {
+              <li>
+                <mat-card appearance="outlined" class="proposition">
+                  <div class="correspondance">
+                    <div class="cote">
+                      <span class="etiquette">Libellé OCR · {{ r.enseigne }}</span>
+                      <span class="ocr">{{ r.libelleOcr }}</span>
+                    </div>
+                    <mat-icon class="fleche" svgIcon="suivant" aria-label="correspond à" />
+                    <div class="cote">
+                      <span class="etiquette">Produit proposé</span>
+                      <span class="produit">{{ r.produitPropose?.libelle }}</span>
+                    </div>
+                  </div>
+                  <div class="pied">
+                    <span class="score"><span class="etiquette">Score</span> <strong>{{ r.score | score }}</strong></span>
+                    <kadi-etat-badge [etat]="r.etat" />
+                    <span class="actions">
+                      <button mat-stroked-button type="button" (click)="refuser(r)" [disabled]="occupe(r)"
+                        [attr.aria-label]="'Refuser la proposition pour ' + r.libelleOcr">
+                        <mat-icon svgIcon="fermer" aria-hidden="true" />Refuser
+                      </button>
+                      <button mat-flat-button type="button" (click)="valider(r)" [disabled]="occupe(r)"
+                        [attr.aria-label]="'Valider la proposition pour ' + r.libelleOcr">
+                        @if (occupe(r)) { <mat-spinner diameter="18" aria-hidden="true" /> }
+                        @else { <mat-icon svgIcon="valider" aria-hidden="true" /> }
+                        Valider
+                      </button>
+                    </span>
+                  </div>
+                </mat-card>
+              </li>
+            }
+          </ul>
+        </mat-tab>
+
+        <!-- ONGLET PRODUITS INCONNUS -->
+        <mat-tab>
+          <ng-template mat-tab-label>Produits inconnus <span class="compte">{{ inconnus().length }}</span></ng-template>
+
+          @if (inconnus().length === 0) {
+            <p class="vide">Aucun produit inconnu pour le moment.</p>
+          }
+          <ul class="liste liste--grille">
+            @for (r of inconnus(); track r.ligneId) {
+              <li>
+                <mat-card appearance="outlined" class="inconnu">
+                  <mat-card-header>
+                    <mat-card-title class="ocr">{{ r.libelleOcr }}</mat-card-title>
+                    <mat-card-subtitle>{{ r.enseigne }} · ticket n° {{ r.ticketId }}</mat-card-subtitle>
+                  </mat-card-header>
+
+                  <mat-card-actions class="actions-inconnu">
+                    <button mat-stroked-button type="button" (click)="ouvrir(r, 'associer')" [disabled]="occupe(r)"
+                      [attr.aria-expanded]="estOuverte(r, 'associer')">
+                      <mat-icon svgIcon="associer" aria-hidden="true" />Associer à un produit existant
+                    </button>
+                    <button mat-stroked-button type="button" (click)="ouvrir(r, 'creer')" [disabled]="occupe(r)"
+                      [attr.aria-expanded]="estOuverte(r, 'creer')">
+                      <mat-icon svgIcon="ajouter" aria-hidden="true" />Créer un nouveau produit
+                    </button>
+                  </mat-card-actions>
+
+                  @if (estOuverte(r, 'associer')) {
+                    <mat-card-content class="panneau">
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>Rechercher dans le catalogue</mat-label>
+                        <input matInput #recherche [matAutocomplete]="auto" (input)="rechercher(recherche.value)"
+                          [disabled]="occupe(r)" autocomplete="off" />
+                        <mat-hint>Au moins 2 caractères</mat-hint>
+                        <mat-autocomplete #auto="matAutocomplete" [displayWith]="afficherProduit"
+                          (optionSelected)="associer(r, $event)">
+                          @for (p of suggestions(); track p.id) {
+                            <mat-option [value]="p">
+                              {{ p.libelle }}
+                              @if (p.marque) { <small class="marque">· {{ p.marque }}</small> }
+                            </mat-option>
+                          }
+                        </mat-autocomplete>
+                      </mat-form-field>
+                    </mat-card-content>
+                  }
+
+                  @if (estOuverte(r, 'creer')) {
+                    <mat-card-content class="panneau">
+                      <form class="creation" (submit)="$event.preventDefault(); creer(r, libelle.value, marque.value, format.value)">
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pleine-largeur">
+                          <mat-label>Libellé du produit</mat-label>
+                          <input matInput #libelle required [value]="r.libelleOcr" [disabled]="occupe(r)" />
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                          <mat-label>Marque</mat-label>
+                          <input matInput #marque [disabled]="occupe(r)" />
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                          <mat-label>Format</mat-label>
+                          <input matInput #format placeholder="1,5 L, 500 g…" [disabled]="occupe(r)" />
+                        </mat-form-field>
+                        <button mat-flat-button type="submit" class="pleine-largeur" [disabled]="occupe(r)">
+                          @if (occupe(r)) { <mat-spinner diameter="18" aria-hidden="true" /> }
+                          Créer et associer
+                        </button>
+                      </form>
+                    </mat-card-content>
+                  }
+                </mat-card>
+              </li>
+            }
+          </ul>
+        </mat-tab>
+      </mat-tab-group>
+    }
+  </main>
+</div>

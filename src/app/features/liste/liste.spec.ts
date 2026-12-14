@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { signal } from '@angular/core';
 import { ProduitsApi } from '../../core/api/produits-api';
 import { UtilisateurCourantService } from '../../core/utilisateur/utilisateur-courant.service';
@@ -10,16 +10,16 @@ import { Liste } from './liste';
 const POMMES: LigneListe = {
   id: 'l1', type: 'BESOIN_GENERIQUE', referenceId: 3, libelle: 'Pommes', marque: null, formatProduit: null,
   quantite: 1.5, unite: 'KILOGRAMME', formatSouhaite: null, statutBesoin: null,
-  unitesAutorisees: ['ARTICLE', 'GRAMME', 'KILOGRAMME'],
+  unitesAutorisees: ['ARTICLE', 'GRAMME', 'KILOGRAMME'], coche: false,
 };
 const FARINE: LigneListe = {
   id: 'l2', type: 'PRODUIT', referenceId: 7, libelle: 'Farine de blé T45 1 kg', marque: 'Francine', formatProduit: '1 kg',
-  quantite: 2, unite: 'ARTICLE', formatSouhaite: null, statutBesoin: null, unitesAutorisees: ['ARTICLE'],
+  quantite: 2, unite: 'ARTICLE', formatSouhaite: null, statutBesoin: null, unitesAutorisees: ['ARTICLE'], coche: false,
 };
 const SAUCE: LigneListe = {
   id: 'l3', type: 'BESOIN_PERSONNALISE', referenceId: 1, libelle: 'Sauce maison', marque: null, formatProduit: null,
   quantite: 1, unite: 'ARTICLE', formatSouhaite: null, statutBesoin: 'EN_ATTENTE',
-  unitesAutorisees: ['ARTICLE', 'GRAMME', 'KILOGRAMME', 'LITRE', 'CENTILITRE'],
+  unitesAutorisees: ['ARTICLE', 'GRAMME', 'KILOGRAMME', 'LITRE', 'CENTILITRE'], coche: false,
 };
 
 describe('Liste', () => {
@@ -27,16 +27,17 @@ describe('Liste', () => {
   const ajouter = vi.fn();
   const modifierQuantite = vi.fn();
   const supprimer = vi.fn();
+  const cocher = vi.fn();
   const utilisateurCourant = { id: signal<number | null>(1) };
 
   beforeEach(() => {
-    [consulter, ajouter, modifierQuantite, supprimer].forEach((espion) => espion.mockReset());
+    [consulter, ajouter, modifierQuantite, supprimer, cocher].forEach((espion) => espion.mockReset());
     utilisateurCourant.id.set(1);
     TestBed.configureTestingModule({
       imports: [Liste],
       providers: [
         provideRouter([]),
-        { provide: ListeApi, useValue: { consulter, ajouter, modifierQuantite, supprimer } },
+        { provide: ListeApi, useValue: { consulter, ajouter, modifierQuantite, supprimer, cocher } },
         { provide: ProduitsApi, useValue: { rechercher: vi.fn(() => of([])) } },
         { provide: UtilisateurCourantService, useValue: utilisateurCourant },
       ],
@@ -48,6 +49,28 @@ describe('Liste', () => {
     fixture.detectChanges();
     return { fixture, composant: fixture.componentInstance, texte: () => fixture.nativeElement.textContent as string };
   }
+
+  it('coche une ligne achetée et la décoche si l’enregistrement échoue', () => {
+    consulter.mockReturnValue(of({ lignes: [FARINE] }));
+    cocher.mockReturnValue(of({ lignes: [{ ...FARINE, coche: true }] }));
+    const { fixture } = creer();
+    const ligne = () => fixture.nativeElement.querySelector('li.ligne') as HTMLElement;
+    const caseACocher = () => ligne().querySelector('input[type="checkbox"]') as HTMLInputElement;
+
+    caseACocher().click();
+    fixture.detectChanges();
+    expect(cocher).toHaveBeenCalledWith('l2', true);
+    expect(ligne().classList).toContain('ligne--cochee');
+
+    const reponse = new Subject<never>();
+    cocher.mockReturnValue(reponse);
+    caseACocher().click();
+    fixture.detectChanges();
+    expect(cocher).toHaveBeenLastCalledWith('l2', false);
+    reponse.error(new Error('API éteinte'));
+    fixture.detectChanges();
+    expect(caseACocher().checked).toBe(true);
+  });
 
   it('affiche les trois types de ligne distincts, avec la quantité en fin de ligne (REQ-004, REQ-026)', () => {
     consulter.mockReturnValue(of({ lignes: [POMMES, FARINE, SAUCE] }));

@@ -1,0 +1,44 @@
+.page { min-height: 100vh; }
+.contenu { display: grid; gap: var(--e5); padding-block: var(--e7) var(--e8); }
+.presentation { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--e5); }
+.actions-entete { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.sur-titre { color: var(--panier); font: 600 0.75rem var(--police-texte); letter-spacing: 0.1em; }
+h1 { margin: var(--e2) 0 var(--e3); font-size: clamp(2rem, 6vw, 3.25rem); }
+.intro { max-width: 62ch; color: var(--encre-douce); }
+.mono { font-family: var(--police-ticket); }
+
+.annonce { padding: var(--e3) var(--e4); border-radius: var(--rayon-m); background: var(--menthe-claire); font-weight: 600; }
+.etat, .vide { display: grid; justify-items: center; gap: var(--e3); padding: var(--e7) 0; color: var(--encre-douce); text-align: center; }
+.compte { margin-left: var(--e2); padding: 0 var(--e2); border-radius: var(--rayon-pilule); background: var(--papier-fonce); font-size: 0.8125rem; }
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--e5);
+  margin: 0;
+  padding: var(--e5) 0 var(--e3);
+  list-style: none;
+}
+.carte-liste { display: flex; flex-direction: column; height: 100%; --mat-card-subtitle-text-color: var(--encre-douce); }
+.carte-liste--archivee { --mat-card-outlined-container-color: var(--papier); }
+.carte-liste--archivee mat-card-title { color: var(--encre-douce); }
+mat-card-title { font: 600 1.375rem/1.2 var(--police-titre); }
+mat-card-title a { color: inherit; text-decoration: none; }
+mat-card-title a:hover { text-decoration: underline; text-underline-offset: 4px; }
+mat-card-content { display: grid; gap: var(--e3); margin-top: var(--e3); }
+.origine { display: inline-flex; align-items: center; gap: var(--e1); justify-self: start; padding: 2px var(--e3); border-radius: var(--rayon-pilule); background: var(--menthe-claire); font-size: 0.8125rem; font-weight: 600; }
+.origine mat-icon { width: 16px; height: 16px; }
+.progression { display: flex; align-items: center; gap: var(--e3); }
+.progression mat-progress-bar { flex: 1; --mat-progress-bar-track-height: 8px; --mat-progress-bar-active-indicator-height: 8px; border-radius: var(--rayon-pilule); }
+
+.carte-liste--f1 { --mat-card-outlined-outline-color: var(--trait); }
+.origine--f1 { background: var(--papier-fonce); }
+
+mat-card-actions { display: flex; gap: var(--e2); margin-top: auto; padding: var(--e3) var(--e4) var(--e4); }
+.supprimer { margin-left: auto; color: var(--erreur); }
+
+@media (max-width: 600px) {
+  .contenu { padding-block: var(--e5) var(--e7); }
+  .actions-entete, .actions-entete > * { width: 100%; }
+  mat-card-actions > a, mat-card-actions > button:not(.supprimer) { flex: 1; }
+}

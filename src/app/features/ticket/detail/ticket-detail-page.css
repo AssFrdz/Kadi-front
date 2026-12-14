@@ -1,0 +1,87 @@
+.page { min-height: 100vh; }
+.contenu { display: grid; gap: var(--e5); padding-block: var(--e7) var(--e8); }
+.retour { display: inline-flex; align-items: center; gap: var(--e2); justify-self: start; font-weight: 600; text-underline-offset: 4px; }
+.retour mat-icon { width: 20px; height: 20px; }
+.titre-page { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--e4); }
+.sur-titre { margin-bottom: 0; color: var(--panier); font: 600 0.75rem var(--police-texte); letter-spacing: 0.1em; }
+h1 { font-size: clamp(2rem, 6vw, 3.25rem); }
+h2 { font-size: 1.5rem; }
+.mono { font-family: var(--police-ticket); }
+.compte { margin-left: var(--e2); padding: 0 var(--e3); border-radius: var(--rayon-pilule); background: var(--papier-fonce); font: 600 1rem var(--police-texte); vertical-align: middle; }
+
+.etat-page { display: grid; justify-items: center; gap: var(--e4); padding: var(--e7) var(--e5); text-align: center; }
+.etat-page__icone { width: 48px; height: 48px; color: var(--erreur); }
+
+/* Bandeau résumé */
+.resume { display: grid; gap: var(--e5); padding: var(--e5); }
+.resume__entete { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e4); }
+.resume__icone { width: 44px; height: 44px; padding: var(--e2); border-radius: var(--rayon-m); background: var(--menthe-claire); color: var(--panier); box-sizing: border-box; }
+.resume__magasin { font-size: 1.375rem; }
+.resume__date { color: var(--encre-douce); }
+.statut {
+  display: inline-flex; align-items: center; gap: var(--e2); margin-left: auto;
+  padding: 6px var(--e4); border: var(--epaisseur) solid currentColor; border-radius: var(--rayon-pilule);
+  font: 600 0.9375rem var(--police-texte);
+}
+.statut mat-icon { width: 20px; height: 20px; }
+.statut--ok { background: var(--menthe-claire); color: var(--panier); }
+.statut--alerte { background: var(--alerte-fond); color: var(--alerte); }
+
+.resume__chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e3); margin: 0; }
+.resume__chiffres > div { padding: var(--e3) var(--e4); border-radius: var(--rayon-m); background: var(--papier); }
+.resume__chiffres dt { color: var(--encre-douce); font-size: 0.8125rem; font-weight: 600; }
+.resume__chiffres dd { margin: var(--e1) 0 0; font-size: 1.25rem; }
+.ecart { outline: var(--epaisseur) solid var(--alerte); }
+.ecart__valeur { color: var(--alerte); font: 600 0.8125rem var(--police-ticket); }
+.resume__bilan { color: var(--encre-douce); font-size: 0.875rem; }
+
+.note { display: flex; align-items: center; gap: var(--e2); padding: var(--e3) var(--e4); border-radius: var(--rayon-m); background: var(--alerte-fond); color: var(--alerte); font-weight: 600; }
+
+/* Tableau des articles */
+.articles, .non-reconnues { display: grid; gap: var(--e3); }
+.table-cadre { overflow-x: auto; border: var(--epaisseur) solid var(--trait); border-radius: var(--rayon-l); background: var(--surface); box-shadow: var(--relief-m); }
+.table-articles { width: 100%; }
+.table-articles th { font-weight: 700; }
+.num { text-align: right; }
+.cellule-libelle { font-weight: 600; }
+.absent { color: var(--encre-douce); font-style: italic; }
+.prix-suspect { padding: 0 var(--e1); border-radius: 4px; background: var(--tomate-claire); color: var(--erreur); text-decoration: underline wavy; }
+.detail-prix { display: block; color: var(--encre-douce); font-size: 0.75rem; }
+.ligne-suspecte { background: var(--alerte-fond); }
+.score { display: inline-flex; align-items: center; gap: var(--e2); }
+.score__jauge { width: 48px; height: 6px; overflow: hidden; border-radius: var(--rayon-pilule); background: var(--papier-fonce); }
+.score__jauge span { display: block; height: 100%; background: var(--panier); }
+
+/* Rapprochements */
+.rapprochements { display: grid; gap: var(--e3); }
+.bilan { display: grid; gap: var(--e2); margin: 0; padding: 0; list-style: none; }
+.bilan li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); }
+
+/* Lignes non reconnues */
+.aide { color: var(--encre-douce); }
+.non-reconnues ul { display: flex; flex-wrap: wrap; gap: var(--e2); margin: 0; padding: 0; list-style: none; }
+.non-reconnues li { padding: var(--e1) var(--e3); border: 1px dashed var(--trait); border-radius: var(--rayon-s); background: var(--blanc); }
+
+@media (max-width: 720px) {
+  .contenu { padding-block: var(--e5) var(--e7); }
+  .resume { padding: var(--e4); }
+  .statut { margin-left: 0; }
+  .resume__chiffres { grid-template-columns: 1fr 1fr; }
+  .resume__chiffres > div:first-child { grid-column: 1 / -1; }
+
+  /* Le tableau devient une pile de cartes : chaque cellule affiche son intitulé. */
+  .table-cadre { overflow: visible; border: 0; background: none; box-shadow: none; }
+  .table-articles, .table-articles tbody { display: grid; gap: var(--e3); }
+  .table-articles thead { display: none; }
+  .table-articles tr.mat-mdc-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2) var(--e4); height: auto;
+    padding: var(--e4); border: var(--epaisseur) solid var(--trait); border-radius: var(--rayon-m);
+    background: var(--surface); box-shadow: var(--relief);
+  }
+  .table-articles tr.ligne-suspecte { background: var(--alerte-fond); }
+  .table-articles td.mat-mdc-cell { display: grid; gap: 2px; padding: 0; border: 0; text-align: left; }
+  .table-articles td.mat-mdc-cell::before { content: attr(data-label); color: var(--encre-douce); font: 600 0.75rem var(--police-texte); }
+  .table-articles td.cellule-libelle, .table-articles td.mat-column-produit { grid-column: 1 / -1; }
+  .table-articles td.cellule-libelle { font-size: 1.0625rem; }
+  .action-principale { width: 100%; }
+}

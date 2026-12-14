@@ -1,1 +1,5 @@
-export const BASE_API = 'http://127.0.0.1:8080/api/v1';
+/**
+ * Chemin relatif : en développement, `ng serve` relaie /api vers le back (proxy.conf.json).
+ * Le navigateur reste sur la même origine, quel que soit le port du front : pas de CORS à configurer.
+ */
+export const BASE_API = '/api/v1';

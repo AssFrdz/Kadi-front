@@ -1,7 +1,4 @@
 :host { display: block; padding-bottom: var(--e9); }
-.entete { display: flex; align-items: center; justify-content: space-between; padding-block: var(--e5); }
-.logo { height: 56px; width: auto; }
-.lien { font: 600 1rem var(--police-titre); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 
 .titre { display: grid; justify-items: start; gap: var(--e5); padding-block: var(--e7) var(--e8); }
 h1 { max-width: 14ch; font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 700; letter-spacing: -0.03em; }
@@ -55,5 +52,4 @@ h3 { font-size: 1.25rem; }
   .grille--4 { grid-template-columns: repeat(2, 1fr); }
   .grille--3, .grille--2 { grid-template-columns: 1fr; }
   .echelle__ligne { grid-template-columns: 1fr; gap: var(--e1); }
-  .logo { height: 44px; }
 }

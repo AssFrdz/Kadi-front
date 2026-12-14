@@ -1,0 +1,83 @@
+<div class="page">
+
+  <main class="conteneur contenu">
+    <div class="presentation">
+      <div>
+        <p class="sur-titre">CE QUE TU AS ACHETÉ</p>
+        <h1>Historique des <span class="feutre">achats</span></h1>
+        <p class="intro">
+          Importe tes tickets de caisse pour garder la trace de tes courses, retrouver un achat
+          et refaire en un clic la liste de ce que tu as acheté.
+        </p>
+      </div>
+      <a mat-flat-button routerLink="/historique/import">
+        <mat-icon svgIcon="ajouter" aria-hidden="true" />Importer un ticket
+      </a>
+    </div>
+
+    @if (chargement()) {
+      <div class="etat" role="status"><mat-spinner diameter="40" aria-hidden="true" /><p>Chargement de tes achats…</p></div>
+    } @else if (erreur()) {
+      <div class="etat" role="alert">
+        <p>{{ erreur() }}</p>
+        <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+      </div>
+    } @else if (tickets().length === 0) {
+      <div class="etat">
+        <mat-icon class="etat__icone" svgIcon="ticket" aria-hidden="true" />
+        <p>Ton historique est vide : importe un ticket de caisse pour commencer.</p>
+        <a mat-flat-button routerLink="/historique/import">Importer mon premier ticket</a>
+      </div>
+    } @else {
+      <div class="table-cadre">
+        <table mat-table [dataSource]="page()" class="table-tickets">
+          <caption class="visuellement-cache">Achats, du plus récent au plus ancien</caption>
+
+          <ng-container matColumnDef="enseigne">
+            <th mat-header-cell *matHeaderCellDef scope="col">Magasin</th>
+            <td mat-cell *matCellDef="let t" class="cellule-enseigne" data-label="Magasin">
+              <a [routerLink]="['/historique', t.id]">{{ t.enseigne ?? 'Magasin non lu' }}</a>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef scope="col">Date</th>
+            <td mat-cell *matCellDef="let t" data-label="Date"><span class="mono">{{ t.acheteLe | dateCourte }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="total">
+            <th mat-header-cell *matHeaderCellDef scope="col" class="num">Montant total</th>
+            <td mat-cell *matCellDef="let t" class="num" data-label="Montant"><span class="mono">{{ t.total | euros }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="articles">
+            <th mat-header-cell *matHeaderCellDef scope="col" class="num">Articles</th>
+            <td mat-cell *matCellDef="let t" class="num" data-label="Articles">
+              <span class="mono">{{ t.nombreArticles }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef scope="col"><span class="visuellement-cache">Actions</span></th>
+            <td mat-cell *matCellDef="let t" class="cellule-actions">
+              <a mat-stroked-button [routerLink]="['/historique', t.id]" [attr.aria-label]="'Voir le ticket ' + (t.enseigne ?? '') + ' du ' + (t.acheteLe | dateCourte)">
+                <mat-icon svgIcon="voir" aria-hidden="true" />Voir
+              </a>
+              <button mat-flat-button type="button" (click)="creerListe(t)" [disabled]="t.nombreArticles === 0"
+                [attr.aria-label]="'Créer une liste depuis le ticket ' + (t.enseigne ?? '') + ' du ' + (t.acheteLe | dateCourte)">
+                <mat-icon svgIcon="liste" aria-hidden="true" />Créer une liste
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="colonnes"></tr>
+          <tr mat-row *matRowDef="let t; columns: colonnes"></tr>
+        </table>
+      </div>
+      @if (tickets().length > taillePage) {
+        <mat-paginator [length]="tickets().length" [pageSize]="taillePage" [pageIndex]="indexPage()"
+          [hidePageSize]="true" (page)="indexPage.set($event.pageIndex)" aria-label="Pages de l’historique" />
+      }
+    }
+  </main>
+</div>

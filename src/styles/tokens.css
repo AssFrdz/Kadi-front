@@ -31,6 +31,9 @@
   --trait-doux: rgb(12 61 38 / 18%);
   --erreur: #b3321b;
   --focus: #1456c8;
+  /* États « à vérifier » (badges orange) : texte foncé sur fond clair, contraste AA */
+  --alerte: #8f4507;
+  --alerte-fond: #fdf0c4;
 
   /* Typographie */
   --police-titre: 'Fredoka Variable', 'Arial Rounded MT Bold', system-ui, sans-serif;

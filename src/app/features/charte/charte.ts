@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 interface Couleur {
   nom: string;
@@ -11,7 +10,7 @@ interface Couleur {
 
 @Component({
   selector: 'kadi-charte',
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './charte.html',
   styleUrl: './charte.css',
 })
